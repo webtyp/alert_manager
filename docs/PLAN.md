@@ -219,3 +219,7 @@ All green: vet ✅, race ✅, tests ✅.
 | 3 | Inbox View | `view.go` |
 | 4 | Spanish Docs & Comments | `README.md`, `docs/ARCHITECTURE.md`, `lang.json` |
 | 5 | Tests | `tests/alert_test.go`, `tests/pipeline_test.go` |
+
+## Executor notes
+- `seen_at` in `AlertDeliveryModel` initially had `OmitEmpty: true` configured per Stage 1 docs, which caused it to omit inserting `0` values. Removed `OmitEmpty: true` so ORM explicitly matches `.Eq(0)` correctly.
+- Added `personWithID` to test rig so explicit `RecipientId`s can be passed to tests.

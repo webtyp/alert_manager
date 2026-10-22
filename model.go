@@ -81,6 +81,9 @@ var AlertRecordModel = model.Definition{
 		{Name: "level", Type: model.Int()},
 		{Name: "subject", Type: model.Text(), NotNull: true},
 		{Name: "body", Type: model.Text(), NotNull: true},
+		{Name: "source_module", Type: model.Text(), OmitEmpty: true}, // origin module name (e.g. "supply_manager")
+		{Name: "source_id", Type: model.Text(), OmitEmpty: true},     // origin entity id (e.g. "item-123")
+		{Name: "created_by", Type: model.Text(), OmitEmpty: true},    // user id who raised a manual alert, or "" for system
 		{Name: "created_at", Type: model.Int()},
 		{Name: "resolved_at", Type: model.Int(), OmitEmpty: true},
 	},
@@ -100,6 +103,48 @@ var AlertDeliveryModel = model.Definition{
 		{Name: "ok", Type: model.Bool()},
 		{Name: "failure", Type: model.Text(), OmitEmpty: true},
 		{Name: "created_at", Type: model.Int()},
+		{Name: "seen_at", Type: model.Int()}, // 0 = not seen yet; unix timestamp when seen
+	},
+}
+
+// RaiseManualAlertArgsModel is used to raise a manual alert by a user (D11).
+var RaiseManualAlertArgsModel = model.Definition{
+	Name: "raise_manual_alert_args",
+	Fields: model.Fields{
+		{Name: "tenant_id", Type: model.Text(), NotNull: true},
+		{Name: "scope", Type: input.Text(), Label: "Area", NotNull: true},
+		{Name: "subject", Type: input.Text(), Label: "Subject", NotNull: true, Permitted: model.Permitted{Minimum: 1, Maximum: 200}},
+		{Name: "body", Type: input.Textarea(), Label: "Detail", NotNull: true},
+		{Name: "level", Type: input.Number(), Label: "Level"}, // 1=Info, 2=Warning, 3=Error
+		{Name: "created_by", Type: model.Text(), OmitEmpty: true},
+	},
+}
+
+// MarkAlertSeenArgsModel marks all deliveries of an alert seen by a recipient (D16).
+var MarkAlertSeenArgsModel = model.Definition{
+	Name: "mark_alert_seen_args",
+	Fields: model.Fields{
+		{Name: "tenant_id", Type: model.Text(), NotNull: true},
+		{Name: "alert_id", Type: model.Text(), NotNull: true},
+		{Name: "recipient_id", Type: model.Text(), NotNull: true},
+	},
+}
+
+// UnseenCountArgsModel counts unseen alerts for a recipient in a module or across all modules (D18).
+var UnseenCountArgsModel = model.Definition{
+	Name: "unseen_count_args",
+	Fields: model.Fields{
+		{Name: "tenant_id", Type: model.Text(), NotNull: true},
+		{Name: "recipient_id", Type: model.Text(), NotNull: true},
+		{Name: "source_module", Type: model.Text(), OmitEmpty: true},
+	},
+}
+
+// UnseenCountResultModel returns the count of unseen alerts.
+var UnseenCountResultModel = model.Definition{
+	Name: "unseen_count_result",
+	Fields: model.Fields{
+		{Name: "count", Type: model.Int()},
 	},
 }
 

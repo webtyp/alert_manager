@@ -6,6 +6,7 @@ import (
 	"webtyp.com/events"
 	"webtyp.com/fmt"
 	"webtyp.com/model"
+	"webtyp.com/msgtype"
 	"webtyp.com/notify"
 	"webtyp.com/orm"
 	"webtyp.com/time"
@@ -207,8 +208,16 @@ func (m *Module) Handle(a notify.Alert) {
 	tenantId := m.tenant
 	now := int64(time.NowUnix())
 	rec := AlertRecord{
-		Id: m.ids.NewID(), TenantId: tenantId, Code: a.Code, Scope: a.Scope, Level: int64(a.Level),
-		Subject: a.Subject, Body: a.Body, CreatedAt: now,
+		Id:           m.ids.NewID(),
+		TenantId:     tenantId,
+		Code:         a.Code,
+		Scope:        a.Scope,
+		Level:        int64(a.Level),
+		Subject:      a.Subject,
+		Body:         a.Body,
+		SourceModule: a.Source.Type,
+		SourceId:     a.Source.ID,
+		CreatedAt:    now,
 	}
 	if err := m.db.Create(&rec); err != nil {
 		m.setRuntimeErr(err)
@@ -356,3 +365,103 @@ func (m *Module) beforeChannelDelete(c AlertChannel) error {
 func (m *Module) beforeSettingDelete(AlertChannelSetting) error { return nil }
 func (m *Module) beforeRuleDelete(AlertRule) error              { return nil }
 func (m *Module) beforeAssignmentDelete(AlertAssignment) error  { return nil }
+
+// RaiseManual raises an alert manually by a user, storing the alert and delivering it to the assignees of its scope.
+func (m *Module) RaiseManual(cmd RaiseManualAlertArgs) (AlertRecord, error) {
+	if err := cmd.Validate(model.ActionCreate); err != nil {
+		return AlertRecord{}, err
+	}
+	now := int64(time.NowUnix())
+	rec := AlertRecord{
+		Id:        m.ids.NewID(),
+		TenantId:  cmd.TenantId,
+		Code:      "manual_alert",
+		Scope:     cmd.Scope,
+		Level:     cmd.Level,
+		Subject:   cmd.Subject,
+		Body:      cmd.Body,
+		CreatedBy: cmd.CreatedBy,
+		CreatedAt: now,
+	}
+	if err := m.db.Create(&rec); err != nil {
+		return AlertRecord{}, err
+	}
+	channels, err := m.channelsFor(cmd.TenantId, rec.Code)
+	if err != nil {
+		return AlertRecord{}, err
+	}
+	people, err := m.assigneesOf(cmd.TenantId, cmd.Scope)
+	if err != nil {
+		return AlertRecord{}, err
+	}
+	if len(people) == 0 {
+		m.recordDelivery(rec, AlertAssignment{}, "", ErrNoAssignee)
+		return rec, nil
+	}
+	a := notify.Alert{Code: rec.Code, Scope: rec.Scope, Level: msgtype.Type(rec.Level), Subject: rec.Subject, Body: rec.Body}
+	for _, p := range people {
+		to := notify.Recipient{ID: p.RecipientId, Name: p.Name, Email: p.Email, Phone: p.Phone}
+		for _, r := range m.reg.Deliver(a, to, channels) {
+			m.recordDelivery(rec, p, r.Channel, r.Err)
+		}
+	}
+	return rec, nil
+}
+
+// MarkSeen updates seen_at on all AlertDelivery records matching the tenant, alert, and recipient where seen_at == 0.
+func (m *Module) MarkSeen(tenantId, alertId, recipientId string) error {
+	now := int64(time.NowUnix())
+	var proxy AlertDelivery
+	qb := m.db.Query(&proxy).
+		Where(AlertDelivery_.TenantId).Eq(tenantId).
+		Where(AlertDelivery_.AlertId).Eq(alertId).
+		Where(AlertDelivery_.RecipientId).Eq(recipientId).
+		Where(AlertDelivery_.SeenAt).Eq(0)
+
+	list, err := ReadAllAlertDelivery(qb)
+	if err != nil {
+		return err
+	}
+	for _, d := range list {
+		d.SeenAt = now
+		if err := m.db.Update(d, orm.Eq(AlertDelivery_.Id, d.Id), orm.Eq(AlertDelivery_.TenantId, tenantId)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// UnseenCount returns the count of unseen alerts for a recipient in a module (if provided) or across all modules.
+func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, error) {
+	var d AlertDelivery
+	qb := m.db.Query(&d).
+		Where(AlertDelivery_.TenantId).Eq(tenantId).
+		Where(AlertDelivery_.RecipientId).Eq(recipientId).
+		Where(AlertDelivery_.SeenAt).Eq(0)
+
+	list, err := ReadAllAlertDelivery(qb)
+	if err != nil {
+		return 0, err
+	}
+	if sourceModule == "" {
+		return len(list), nil
+	}
+
+	// Filter by sourceModule manually since SourceModule is on the AlertRecord.
+	var count int
+	for _, delivery := range list {
+		var rec AlertRecord
+		rqb := m.db.Query(&rec).Where(AlertRecord_.Id).Eq(delivery.AlertId)
+		r, err := ReadOneAlertRecord(rqb, &rec)
+		if err != nil {
+			if orm.IsNotFound(err) {
+				continue
+			}
+			return 0, err
+		}
+		if r.SourceModule == sourceModule {
+			count++
+		}
+	}
+	return count, nil
+}
