@@ -3,6 +3,8 @@ PLAN: "feat!: alert_manager redesign (inbox, seen tracking, manual alert, origin
 TAG: v0.1.0
 EXECUTOR: jules
 REVIEWER: none
+STATUS: running
+SESSION: 1628350595956705689
 ---
 
 > Read AGENTS.md at the repo root before any change.
