@@ -24,3 +24,4 @@
 - Registro de decisiones: `MODULE_GUIDANCE_MASTER_PLAN.md` (H6, D8–D18) en `webtyp/docs`.
 - La vista principal del módulo es la Bandeja (`Bandeja`), y la configuración se abre mediante un paso de acordeón (`components/stepaccordion`).
 - Los avisos registran el estado «visto» por destinatario (D16) y el origen (`notify.Ref`).
+
