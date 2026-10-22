@@ -3,8 +3,10 @@ PLAN: "feat!: alert_manager redesign (inbox, seen tracking, manual alert, origin
 TAG: v0.1.0
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 1628350595956705689
+PR: https://github.com/veltylabs/alert_manager/pull/1
+REVIEWED_COMMIT: 6e32152856ecdd7030c8438e2e07ea302745eddc
 ---
 
 > Read AGENTS.md at the repo root before any change.
