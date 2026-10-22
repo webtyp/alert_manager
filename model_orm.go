@@ -8,11 +8,11 @@ import (
 )
 
 type AlertChannel struct {
-	Id        string
-	TenantId  string
-	Name      string
-	Kind      string
-	Enabled   bool
+	Id string
+	TenantId string
+	Name string
+	Kind string
+	Enabled bool
 	UpdatedAt int64
 }
 
@@ -20,52 +20,34 @@ func (m *AlertChannel) ModelName() string { return "alert_channel" }
 
 func (m *AlertChannel) Schema() []model.Field { return AlertChannelModel.Fields }
 
-func (m *AlertChannel) Pointers() []any {
-	return []any{&m.Id, &m.TenantId, &m.Name, &m.Kind, &m.Enabled, &m.UpdatedAt}
-}
+func (m *AlertChannel) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.Name, &m.Kind, &m.Enabled, &m.UpdatedAt} }
 
 func (m *AlertChannel) IsNil() bool { return m == nil }
 
 func (m *AlertChannel) EncodeFields(w model.FieldWriter) {
-	if m.Id != "" {
-		w.String("id", m.Id)
-	}
+	if m.Id != "" { w.String("id", m.Id) }
 	w.String("tenant_id", m.TenantId)
 	w.String("name", m.Name)
 	w.String("kind", m.Kind)
 	w.Bool("enabled", m.Enabled)
-	if m.UpdatedAt != 0 {
-		w.Int("updated_at", m.UpdatedAt)
-	}
+	if m.UpdatedAt != 0 { w.Int("updated_at", m.UpdatedAt) }
 }
 
 func (m *AlertChannel) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("name"); ok {
-		m.Name = v
-	}
-	if v, ok := r.String("kind"); ok {
-		m.Kind = v
-	}
-	if v, ok := r.Bool("enabled"); ok {
-		m.Enabled = v
-	}
-	if v, ok := r.Int("updated_at"); ok {
-		m.UpdatedAt = v
-	}
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("name"); ok { m.Name = v }
+	if v, ok := r.String("kind"); ok { m.Kind = v }
+	if v, ok := r.Bool("enabled"); ok { m.Enabled = v }
+	if v, ok := r.Int("updated_at"); ok { m.UpdatedAt = v }
 }
 
 type AlertChannelList []*AlertChannel
 
-func (s *AlertChannelList) Len() int                         { return len(*s) }
-func (s *AlertChannelList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *AlertChannelList) Append() model.Fielder            { v := &AlertChannel{}; *s = append(*s, v); return v }
-func (s *AlertChannelList) IsNil() bool                      { return s == nil }
+func (s *AlertChannelList) Len() int             { return len(*s) }
+func (s *AlertChannelList) At(i int) model.Fielder { return (*s)[i] }
+func (s *AlertChannelList) Append() model.Fielder  { v := &AlertChannel{}; *s = append(*s, v); return v }
+func (s *AlertChannelList) IsNil() bool          { return s == nil }
 func (s *AlertChannelList) EncodeFields(_ model.FieldWriter) {}
 func (s *AlertChannelList) DecodeFields(_ model.FieldReader) {}
 
@@ -74,18 +56,18 @@ func (m *AlertChannel) Validate(action byte) error {
 }
 
 var AlertChannel_ = struct {
-	Id        string
-	TenantId  string
-	Name      string
-	Kind      string
-	Enabled   string
+	Id string
+	TenantId string
+	Name string
+	Kind string
+	Enabled string
 	UpdatedAt string
 }{
-	Id:        "id",
-	TenantId:  "tenant_id",
-	Name:      "name",
-	Kind:      "kind",
-	Enabled:   "enabled",
+	Id: "id",
+	TenantId: "tenant_id",
+	Name: "name",
+	Kind: "kind",
+	Enabled: "enabled",
 	UpdatedAt: "updated_at",
 }
 
@@ -107,12 +89,12 @@ func ReadAllAlertChannel(qb *orm.QB) (AlertChannelList, error) {
 }
 
 type AlertChannelSetting struct {
-	Id        string
-	TenantId  string
+	Id string
+	TenantId string
 	ChannelId string
-	Key       string
-	Value     string
-	IsSecret  bool
+	Key string
+	Value string
+	IsSecret bool
 	UpdatedAt int64
 }
 
@@ -120,60 +102,36 @@ func (m *AlertChannelSetting) ModelName() string { return "alert_channel_setting
 
 func (m *AlertChannelSetting) Schema() []model.Field { return AlertChannelSettingModel.Fields }
 
-func (m *AlertChannelSetting) Pointers() []any {
-	return []any{&m.Id, &m.TenantId, &m.ChannelId, &m.Key, &m.Value, &m.IsSecret, &m.UpdatedAt}
-}
+func (m *AlertChannelSetting) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.ChannelId, &m.Key, &m.Value, &m.IsSecret, &m.UpdatedAt} }
 
 func (m *AlertChannelSetting) IsNil() bool { return m == nil }
 
 func (m *AlertChannelSetting) EncodeFields(w model.FieldWriter) {
-	if m.Id != "" {
-		w.String("id", m.Id)
-	}
+	if m.Id != "" { w.String("id", m.Id) }
 	w.String("tenant_id", m.TenantId)
 	w.String("channel_id", m.ChannelId)
 	w.String("key", m.Key)
 	w.String("value", m.Value)
 	w.Bool("is_secret", m.IsSecret)
-	if m.UpdatedAt != 0 {
-		w.Int("updated_at", m.UpdatedAt)
-	}
+	if m.UpdatedAt != 0 { w.Int("updated_at", m.UpdatedAt) }
 }
 
 func (m *AlertChannelSetting) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("channel_id"); ok {
-		m.ChannelId = v
-	}
-	if v, ok := r.String("key"); ok {
-		m.Key = v
-	}
-	if v, ok := r.String("value"); ok {
-		m.Value = v
-	}
-	if v, ok := r.Bool("is_secret"); ok {
-		m.IsSecret = v
-	}
-	if v, ok := r.Int("updated_at"); ok {
-		m.UpdatedAt = v
-	}
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("channel_id"); ok { m.ChannelId = v }
+	if v, ok := r.String("key"); ok { m.Key = v }
+	if v, ok := r.String("value"); ok { m.Value = v }
+	if v, ok := r.Bool("is_secret"); ok { m.IsSecret = v }
+	if v, ok := r.Int("updated_at"); ok { m.UpdatedAt = v }
 }
 
 type AlertChannelSettingList []*AlertChannelSetting
 
-func (s *AlertChannelSettingList) Len() int               { return len(*s) }
+func (s *AlertChannelSettingList) Len() int             { return len(*s) }
 func (s *AlertChannelSettingList) At(i int) model.Fielder { return (*s)[i] }
-func (s *AlertChannelSettingList) Append() model.Fielder {
-	v := &AlertChannelSetting{}
-	*s = append(*s, v)
-	return v
-}
-func (s *AlertChannelSettingList) IsNil() bool                      { return s == nil }
+func (s *AlertChannelSettingList) Append() model.Fielder  { v := &AlertChannelSetting{}; *s = append(*s, v); return v }
+func (s *AlertChannelSettingList) IsNil() bool          { return s == nil }
 func (s *AlertChannelSettingList) EncodeFields(_ model.FieldWriter) {}
 func (s *AlertChannelSettingList) DecodeFields(_ model.FieldReader) {}
 
@@ -182,20 +140,20 @@ func (m *AlertChannelSetting) Validate(action byte) error {
 }
 
 var AlertChannelSetting_ = struct {
-	Id        string
-	TenantId  string
+	Id string
+	TenantId string
 	ChannelId string
-	Key       string
-	Value     string
-	IsSecret  string
+	Key string
+	Value string
+	IsSecret string
 	UpdatedAt string
 }{
-	Id:        "id",
-	TenantId:  "tenant_id",
+	Id: "id",
+	TenantId: "tenant_id",
 	ChannelId: "channel_id",
-	Key:       "key",
-	Value:     "value",
-	IsSecret:  "is_secret",
+	Key: "key",
+	Value: "value",
+	IsSecret: "is_secret",
 	UpdatedAt: "updated_at",
 }
 
@@ -223,64 +181,46 @@ func (m *AlertChannelSetting) SchemaExt() []model.FieldExt {
 }
 
 type AlertRule struct {
-	Id          string
-	TenantId    string
-	Code        string
+	Id string
+	TenantId string
+	Code string
 	ChannelName string
-	Enabled     bool
-	UpdatedAt   int64
+	Enabled bool
+	UpdatedAt int64
 }
 
 func (m *AlertRule) ModelName() string { return "alert_rule" }
 
 func (m *AlertRule) Schema() []model.Field { return AlertRuleModel.Fields }
 
-func (m *AlertRule) Pointers() []any {
-	return []any{&m.Id, &m.TenantId, &m.Code, &m.ChannelName, &m.Enabled, &m.UpdatedAt}
-}
+func (m *AlertRule) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.Code, &m.ChannelName, &m.Enabled, &m.UpdatedAt} }
 
 func (m *AlertRule) IsNil() bool { return m == nil }
 
 func (m *AlertRule) EncodeFields(w model.FieldWriter) {
-	if m.Id != "" {
-		w.String("id", m.Id)
-	}
+	if m.Id != "" { w.String("id", m.Id) }
 	w.String("tenant_id", m.TenantId)
 	w.String("code", m.Code)
 	w.String("channel_name", m.ChannelName)
 	w.Bool("enabled", m.Enabled)
-	if m.UpdatedAt != 0 {
-		w.Int("updated_at", m.UpdatedAt)
-	}
+	if m.UpdatedAt != 0 { w.Int("updated_at", m.UpdatedAt) }
 }
 
 func (m *AlertRule) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("code"); ok {
-		m.Code = v
-	}
-	if v, ok := r.String("channel_name"); ok {
-		m.ChannelName = v
-	}
-	if v, ok := r.Bool("enabled"); ok {
-		m.Enabled = v
-	}
-	if v, ok := r.Int("updated_at"); ok {
-		m.UpdatedAt = v
-	}
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("code"); ok { m.Code = v }
+	if v, ok := r.String("channel_name"); ok { m.ChannelName = v }
+	if v, ok := r.Bool("enabled"); ok { m.Enabled = v }
+	if v, ok := r.Int("updated_at"); ok { m.UpdatedAt = v }
 }
 
 type AlertRuleList []*AlertRule
 
-func (s *AlertRuleList) Len() int                         { return len(*s) }
-func (s *AlertRuleList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *AlertRuleList) Append() model.Fielder            { v := &AlertRule{}; *s = append(*s, v); return v }
-func (s *AlertRuleList) IsNil() bool                      { return s == nil }
+func (s *AlertRuleList) Len() int             { return len(*s) }
+func (s *AlertRuleList) At(i int) model.Fielder { return (*s)[i] }
+func (s *AlertRuleList) Append() model.Fielder  { v := &AlertRule{}; *s = append(*s, v); return v }
+func (s *AlertRuleList) IsNil() bool          { return s == nil }
 func (s *AlertRuleList) EncodeFields(_ model.FieldWriter) {}
 func (s *AlertRuleList) DecodeFields(_ model.FieldReader) {}
 
@@ -289,19 +229,19 @@ func (m *AlertRule) Validate(action byte) error {
 }
 
 var AlertRule_ = struct {
-	Id          string
-	TenantId    string
-	Code        string
+	Id string
+	TenantId string
+	Code string
 	ChannelName string
-	Enabled     string
-	UpdatedAt   string
+	Enabled string
+	UpdatedAt string
 }{
-	Id:          "id",
-	TenantId:    "tenant_id",
-	Code:        "code",
+	Id: "id",
+	TenantId: "tenant_id",
+	Code: "code",
 	ChannelName: "channel_name",
-	Enabled:     "enabled",
-	UpdatedAt:   "updated_at",
+	Enabled: "enabled",
+	UpdatedAt: "updated_at",
 }
 
 func ReadOneAlertRule(qb *orm.QB, model *AlertRule) (*AlertRule, error) {
@@ -322,89 +262,55 @@ func ReadAllAlertRule(qb *orm.QB) (AlertRuleList, error) {
 }
 
 type AlertAssignment struct {
-	Id          string
-	TenantId    string
-	Scope       string
+	Id string
+	TenantId string
+	Scope string
 	RecipientId string
-	Name        string
-	Email       string
-	Phone       string
-	IsActive    bool
-	UpdatedAt   int64
+	Name string
+	Email string
+	Phone string
+	IsActive bool
+	UpdatedAt int64
 }
 
 func (m *AlertAssignment) ModelName() string { return "alert_assignment" }
 
 func (m *AlertAssignment) Schema() []model.Field { return AlertAssignmentModel.Fields }
 
-func (m *AlertAssignment) Pointers() []any {
-	return []any{&m.Id, &m.TenantId, &m.Scope, &m.RecipientId, &m.Name, &m.Email, &m.Phone, &m.IsActive, &m.UpdatedAt}
-}
+func (m *AlertAssignment) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.Scope, &m.RecipientId, &m.Name, &m.Email, &m.Phone, &m.IsActive, &m.UpdatedAt} }
 
 func (m *AlertAssignment) IsNil() bool { return m == nil }
 
 func (m *AlertAssignment) EncodeFields(w model.FieldWriter) {
-	if m.Id != "" {
-		w.String("id", m.Id)
-	}
+	if m.Id != "" { w.String("id", m.Id) }
 	w.String("tenant_id", m.TenantId)
 	w.String("scope", m.Scope)
-	if m.RecipientId != "" {
-		w.String("recipient_id", m.RecipientId)
-	}
+	if m.RecipientId != "" { w.String("recipient_id", m.RecipientId) }
 	w.String("name", m.Name)
-	if m.Email != "" {
-		w.String("email", m.Email)
-	}
-	if m.Phone != "" {
-		w.String("phone", m.Phone)
-	}
+	if m.Email != "" { w.String("email", m.Email) }
+	if m.Phone != "" { w.String("phone", m.Phone) }
 	w.Bool("is_active", m.IsActive)
-	if m.UpdatedAt != 0 {
-		w.Int("updated_at", m.UpdatedAt)
-	}
+	if m.UpdatedAt != 0 { w.Int("updated_at", m.UpdatedAt) }
 }
 
 func (m *AlertAssignment) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("scope"); ok {
-		m.Scope = v
-	}
-	if v, ok := r.String("recipient_id"); ok {
-		m.RecipientId = v
-	}
-	if v, ok := r.String("name"); ok {
-		m.Name = v
-	}
-	if v, ok := r.String("email"); ok {
-		m.Email = v
-	}
-	if v, ok := r.String("phone"); ok {
-		m.Phone = v
-	}
-	if v, ok := r.Bool("is_active"); ok {
-		m.IsActive = v
-	}
-	if v, ok := r.Int("updated_at"); ok {
-		m.UpdatedAt = v
-	}
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("scope"); ok { m.Scope = v }
+	if v, ok := r.String("recipient_id"); ok { m.RecipientId = v }
+	if v, ok := r.String("name"); ok { m.Name = v }
+	if v, ok := r.String("email"); ok { m.Email = v }
+	if v, ok := r.String("phone"); ok { m.Phone = v }
+	if v, ok := r.Bool("is_active"); ok { m.IsActive = v }
+	if v, ok := r.Int("updated_at"); ok { m.UpdatedAt = v }
 }
 
 type AlertAssignmentList []*AlertAssignment
 
-func (s *AlertAssignmentList) Len() int               { return len(*s) }
+func (s *AlertAssignmentList) Len() int             { return len(*s) }
 func (s *AlertAssignmentList) At(i int) model.Fielder { return (*s)[i] }
-func (s *AlertAssignmentList) Append() model.Fielder {
-	v := &AlertAssignment{}
-	*s = append(*s, v)
-	return v
-}
-func (s *AlertAssignmentList) IsNil() bool                      { return s == nil }
+func (s *AlertAssignmentList) Append() model.Fielder  { v := &AlertAssignment{}; *s = append(*s, v); return v }
+func (s *AlertAssignmentList) IsNil() bool          { return s == nil }
 func (s *AlertAssignmentList) EncodeFields(_ model.FieldWriter) {}
 func (s *AlertAssignmentList) DecodeFields(_ model.FieldReader) {}
 
@@ -413,25 +319,25 @@ func (m *AlertAssignment) Validate(action byte) error {
 }
 
 var AlertAssignment_ = struct {
-	Id          string
-	TenantId    string
-	Scope       string
+	Id string
+	TenantId string
+	Scope string
 	RecipientId string
-	Name        string
-	Email       string
-	Phone       string
-	IsActive    string
-	UpdatedAt   string
+	Name string
+	Email string
+	Phone string
+	IsActive string
+	UpdatedAt string
 }{
-	Id:          "id",
-	TenantId:    "tenant_id",
-	Scope:       "scope",
+	Id: "id",
+	TenantId: "tenant_id",
+	Scope: "scope",
 	RecipientId: "recipient_id",
-	Name:        "name",
-	Email:       "email",
-	Phone:       "phone",
-	IsActive:    "is_active",
-	UpdatedAt:   "updated_at",
+	Name: "name",
+	Email: "email",
+	Phone: "phone",
+	IsActive: "is_active",
+	UpdatedAt: "updated_at",
 }
 
 func ReadOneAlertAssignment(qb *orm.QB, model *AlertAssignment) (*AlertAssignment, error) {
@@ -452,14 +358,17 @@ func ReadAllAlertAssignment(qb *orm.QB) (AlertAssignmentList, error) {
 }
 
 type AlertRecord struct {
-	Id         string
-	TenantId   string
-	Code       string
-	Scope      string
-	Level      int64
-	Subject    string
-	Body       string
-	CreatedAt  int64
+	Id string
+	TenantId string
+	Code string
+	Scope string
+	Level int64
+	Subject string
+	Body string
+	SourceModule string
+	SourceId string
+	CreatedBy string
+	CreatedAt int64
 	ResolvedAt int64
 }
 
@@ -467,66 +376,46 @@ func (m *AlertRecord) ModelName() string { return "alert_record" }
 
 func (m *AlertRecord) Schema() []model.Field { return AlertRecordModel.Fields }
 
-func (m *AlertRecord) Pointers() []any {
-	return []any{&m.Id, &m.TenantId, &m.Code, &m.Scope, &m.Level, &m.Subject, &m.Body, &m.CreatedAt, &m.ResolvedAt}
-}
+func (m *AlertRecord) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.Code, &m.Scope, &m.Level, &m.Subject, &m.Body, &m.SourceModule, &m.SourceId, &m.CreatedBy, &m.CreatedAt, &m.ResolvedAt} }
 
 func (m *AlertRecord) IsNil() bool { return m == nil }
 
 func (m *AlertRecord) EncodeFields(w model.FieldWriter) {
-	if m.Id != "" {
-		w.String("id", m.Id)
-	}
+	if m.Id != "" { w.String("id", m.Id) }
 	w.String("tenant_id", m.TenantId)
 	w.String("code", m.Code)
-	if m.Scope != "" {
-		w.String("scope", m.Scope)
-	}
+	if m.Scope != "" { w.String("scope", m.Scope) }
 	w.Int("level", m.Level)
 	w.String("subject", m.Subject)
 	w.String("body", m.Body)
+	if m.SourceModule != "" { w.String("source_module", m.SourceModule) }
+	if m.SourceId != "" { w.String("source_id", m.SourceId) }
+	if m.CreatedBy != "" { w.String("created_by", m.CreatedBy) }
 	w.Int("created_at", m.CreatedAt)
-	if m.ResolvedAt != 0 {
-		w.Int("resolved_at", m.ResolvedAt)
-	}
+	if m.ResolvedAt != 0 { w.Int("resolved_at", m.ResolvedAt) }
 }
 
 func (m *AlertRecord) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("code"); ok {
-		m.Code = v
-	}
-	if v, ok := r.String("scope"); ok {
-		m.Scope = v
-	}
-	if v, ok := r.Int("level"); ok {
-		m.Level = v
-	}
-	if v, ok := r.String("subject"); ok {
-		m.Subject = v
-	}
-	if v, ok := r.String("body"); ok {
-		m.Body = v
-	}
-	if v, ok := r.Int("created_at"); ok {
-		m.CreatedAt = v
-	}
-	if v, ok := r.Int("resolved_at"); ok {
-		m.ResolvedAt = v
-	}
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("code"); ok { m.Code = v }
+	if v, ok := r.String("scope"); ok { m.Scope = v }
+	if v, ok := r.Int("level"); ok { m.Level = v }
+	if v, ok := r.String("subject"); ok { m.Subject = v }
+	if v, ok := r.String("body"); ok { m.Body = v }
+	if v, ok := r.String("source_module"); ok { m.SourceModule = v }
+	if v, ok := r.String("source_id"); ok { m.SourceId = v }
+	if v, ok := r.String("created_by"); ok { m.CreatedBy = v }
+	if v, ok := r.Int("created_at"); ok { m.CreatedAt = v }
+	if v, ok := r.Int("resolved_at"); ok { m.ResolvedAt = v }
 }
 
 type AlertRecordList []*AlertRecord
 
-func (s *AlertRecordList) Len() int                         { return len(*s) }
-func (s *AlertRecordList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *AlertRecordList) Append() model.Fielder            { v := &AlertRecord{}; *s = append(*s, v); return v }
-func (s *AlertRecordList) IsNil() bool                      { return s == nil }
+func (s *AlertRecordList) Len() int             { return len(*s) }
+func (s *AlertRecordList) At(i int) model.Fielder { return (*s)[i] }
+func (s *AlertRecordList) Append() model.Fielder  { v := &AlertRecord{}; *s = append(*s, v); return v }
+func (s *AlertRecordList) IsNil() bool          { return s == nil }
 func (s *AlertRecordList) EncodeFields(_ model.FieldWriter) {}
 func (s *AlertRecordList) DecodeFields(_ model.FieldReader) {}
 
@@ -535,24 +424,30 @@ func (m *AlertRecord) Validate(action byte) error {
 }
 
 var AlertRecord_ = struct {
-	Id         string
-	TenantId   string
-	Code       string
-	Scope      string
-	Level      string
-	Subject    string
-	Body       string
-	CreatedAt  string
+	Id string
+	TenantId string
+	Code string
+	Scope string
+	Level string
+	Subject string
+	Body string
+	SourceModule string
+	SourceId string
+	CreatedBy string
+	CreatedAt string
 	ResolvedAt string
 }{
-	Id:         "id",
-	TenantId:   "tenant_id",
-	Code:       "code",
-	Scope:      "scope",
-	Level:      "level",
-	Subject:    "subject",
-	Body:       "body",
-	CreatedAt:  "created_at",
+	Id: "id",
+	TenantId: "tenant_id",
+	Code: "code",
+	Scope: "scope",
+	Level: "level",
+	Subject: "subject",
+	Body: "body",
+	SourceModule: "source_module",
+	SourceId: "source_id",
+	CreatedBy: "created_by",
+	CreatedAt: "created_at",
 	ResolvedAt: "resolved_at",
 }
 
@@ -574,89 +469,58 @@ func ReadAllAlertRecord(qb *orm.QB) (AlertRecordList, error) {
 }
 
 type AlertDelivery struct {
-	Id            string
-	TenantId      string
-	AlertId       string
-	RecipientId   string
+	Id string
+	TenantId string
+	AlertId string
+	RecipientId string
 	RecipientName string
-	Channel       string
-	Ok            bool
-	Failure       string
-	CreatedAt     int64
+	Channel string
+	Ok bool
+	Failure string
+	CreatedAt int64
+	SeenAt int64
 }
 
 func (m *AlertDelivery) ModelName() string { return "alert_delivery" }
 
 func (m *AlertDelivery) Schema() []model.Field { return AlertDeliveryModel.Fields }
 
-func (m *AlertDelivery) Pointers() []any {
-	return []any{&m.Id, &m.TenantId, &m.AlertId, &m.RecipientId, &m.RecipientName, &m.Channel, &m.Ok, &m.Failure, &m.CreatedAt}
-}
+func (m *AlertDelivery) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.AlertId, &m.RecipientId, &m.RecipientName, &m.Channel, &m.Ok, &m.Failure, &m.CreatedAt, &m.SeenAt} }
 
 func (m *AlertDelivery) IsNil() bool { return m == nil }
 
 func (m *AlertDelivery) EncodeFields(w model.FieldWriter) {
-	if m.Id != "" {
-		w.String("id", m.Id)
-	}
+	if m.Id != "" { w.String("id", m.Id) }
 	w.String("tenant_id", m.TenantId)
 	w.String("alert_id", m.AlertId)
-	if m.RecipientId != "" {
-		w.String("recipient_id", m.RecipientId)
-	}
-	if m.RecipientName != "" {
-		w.String("recipient_name", m.RecipientName)
-	}
-	if m.Channel != "" {
-		w.String("channel", m.Channel)
-	}
+	if m.RecipientId != "" { w.String("recipient_id", m.RecipientId) }
+	if m.RecipientName != "" { w.String("recipient_name", m.RecipientName) }
+	if m.Channel != "" { w.String("channel", m.Channel) }
 	w.Bool("ok", m.Ok)
-	if m.Failure != "" {
-		w.String("failure", m.Failure)
-	}
+	if m.Failure != "" { w.String("failure", m.Failure) }
 	w.Int("created_at", m.CreatedAt)
+	w.Int("seen_at", m.SeenAt)
 }
 
 func (m *AlertDelivery) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("alert_id"); ok {
-		m.AlertId = v
-	}
-	if v, ok := r.String("recipient_id"); ok {
-		m.RecipientId = v
-	}
-	if v, ok := r.String("recipient_name"); ok {
-		m.RecipientName = v
-	}
-	if v, ok := r.String("channel"); ok {
-		m.Channel = v
-	}
-	if v, ok := r.Bool("ok"); ok {
-		m.Ok = v
-	}
-	if v, ok := r.String("failure"); ok {
-		m.Failure = v
-	}
-	if v, ok := r.Int("created_at"); ok {
-		m.CreatedAt = v
-	}
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("alert_id"); ok { m.AlertId = v }
+	if v, ok := r.String("recipient_id"); ok { m.RecipientId = v }
+	if v, ok := r.String("recipient_name"); ok { m.RecipientName = v }
+	if v, ok := r.String("channel"); ok { m.Channel = v }
+	if v, ok := r.Bool("ok"); ok { m.Ok = v }
+	if v, ok := r.String("failure"); ok { m.Failure = v }
+	if v, ok := r.Int("created_at"); ok { m.CreatedAt = v }
+	if v, ok := r.Int("seen_at"); ok { m.SeenAt = v }
 }
 
 type AlertDeliveryList []*AlertDelivery
 
-func (s *AlertDeliveryList) Len() int               { return len(*s) }
+func (s *AlertDeliveryList) Len() int             { return len(*s) }
 func (s *AlertDeliveryList) At(i int) model.Fielder { return (*s)[i] }
-func (s *AlertDeliveryList) Append() model.Fielder {
-	v := &AlertDelivery{}
-	*s = append(*s, v)
-	return v
-}
-func (s *AlertDeliveryList) IsNil() bool                      { return s == nil }
+func (s *AlertDeliveryList) Append() model.Fielder  { v := &AlertDelivery{}; *s = append(*s, v); return v }
+func (s *AlertDeliveryList) IsNil() bool          { return s == nil }
 func (s *AlertDeliveryList) EncodeFields(_ model.FieldWriter) {}
 func (s *AlertDeliveryList) DecodeFields(_ model.FieldReader) {}
 
@@ -665,25 +529,27 @@ func (m *AlertDelivery) Validate(action byte) error {
 }
 
 var AlertDelivery_ = struct {
-	Id            string
-	TenantId      string
-	AlertId       string
-	RecipientId   string
+	Id string
+	TenantId string
+	AlertId string
+	RecipientId string
 	RecipientName string
-	Channel       string
-	Ok            string
-	Failure       string
-	CreatedAt     string
+	Channel string
+	Ok string
+	Failure string
+	CreatedAt string
+	SeenAt string
 }{
-	Id:            "id",
-	TenantId:      "tenant_id",
-	AlertId:       "alert_id",
-	RecipientId:   "recipient_id",
+	Id: "id",
+	TenantId: "tenant_id",
+	AlertId: "alert_id",
+	RecipientId: "recipient_id",
 	RecipientName: "recipient_name",
-	Channel:       "channel",
-	Ok:            "ok",
-	Failure:       "failure",
-	CreatedAt:     "created_at",
+	Channel: "channel",
+	Ok: "ok",
+	Failure: "failure",
+	CreatedAt: "created_at",
+	SeenAt: "seen_at",
 }
 
 func ReadOneAlertDelivery(qb *orm.QB, model *AlertDelivery) (*AlertDelivery, error) {
@@ -709,6 +575,165 @@ func (m *AlertDelivery) SchemaExt() []model.FieldExt {
 	}
 }
 
+type RaiseManualAlertArgs struct {
+	TenantId string
+	Scope string
+	Subject string
+	Body string
+	Level int64
+	CreatedBy string
+}
+
+func (m *RaiseManualAlertArgs) ModelName() string { return "raise_manual_alert_args" }
+
+func (m *RaiseManualAlertArgs) Schema() []model.Field { return RaiseManualAlertArgsModel.Fields }
+
+func (m *RaiseManualAlertArgs) Pointers() []any { return []any{&m.TenantId, &m.Scope, &m.Subject, &m.Body, &m.Level, &m.CreatedBy} }
+
+func (m *RaiseManualAlertArgs) IsNil() bool { return m == nil }
+
+func (m *RaiseManualAlertArgs) EncodeFields(w model.FieldWriter) {
+	w.String("tenant_id", m.TenantId)
+	w.String("scope", m.Scope)
+	w.String("subject", m.Subject)
+	w.String("body", m.Body)
+	w.Int("level", m.Level)
+	if m.CreatedBy != "" { w.String("created_by", m.CreatedBy) }
+}
+
+func (m *RaiseManualAlertArgs) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("scope"); ok { m.Scope = v }
+	if v, ok := r.String("subject"); ok { m.Subject = v }
+	if v, ok := r.String("body"); ok { m.Body = v }
+	if v, ok := r.Int("level"); ok { m.Level = v }
+	if v, ok := r.String("created_by"); ok { m.CreatedBy = v }
+}
+
+type RaiseManualAlertArgsList []*RaiseManualAlertArgs
+
+func (s *RaiseManualAlertArgsList) Len() int             { return len(*s) }
+func (s *RaiseManualAlertArgsList) At(i int) model.Fielder { return (*s)[i] }
+func (s *RaiseManualAlertArgsList) Append() model.Fielder  { v := &RaiseManualAlertArgs{}; *s = append(*s, v); return v }
+func (s *RaiseManualAlertArgsList) IsNil() bool          { return s == nil }
+func (s *RaiseManualAlertArgsList) EncodeFields(_ model.FieldWriter) {}
+func (s *RaiseManualAlertArgsList) DecodeFields(_ model.FieldReader) {}
+
+func (m *RaiseManualAlertArgs) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+type MarkAlertSeenArgs struct {
+	TenantId string
+	AlertId string
+	RecipientId string
+}
+
+func (m *MarkAlertSeenArgs) ModelName() string { return "mark_alert_seen_args" }
+
+func (m *MarkAlertSeenArgs) Schema() []model.Field { return MarkAlertSeenArgsModel.Fields }
+
+func (m *MarkAlertSeenArgs) Pointers() []any { return []any{&m.TenantId, &m.AlertId, &m.RecipientId} }
+
+func (m *MarkAlertSeenArgs) IsNil() bool { return m == nil }
+
+func (m *MarkAlertSeenArgs) EncodeFields(w model.FieldWriter) {
+	w.String("tenant_id", m.TenantId)
+	w.String("alert_id", m.AlertId)
+	w.String("recipient_id", m.RecipientId)
+}
+
+func (m *MarkAlertSeenArgs) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("alert_id"); ok { m.AlertId = v }
+	if v, ok := r.String("recipient_id"); ok { m.RecipientId = v }
+}
+
+type MarkAlertSeenArgsList []*MarkAlertSeenArgs
+
+func (s *MarkAlertSeenArgsList) Len() int             { return len(*s) }
+func (s *MarkAlertSeenArgsList) At(i int) model.Fielder { return (*s)[i] }
+func (s *MarkAlertSeenArgsList) Append() model.Fielder  { v := &MarkAlertSeenArgs{}; *s = append(*s, v); return v }
+func (s *MarkAlertSeenArgsList) IsNil() bool          { return s == nil }
+func (s *MarkAlertSeenArgsList) EncodeFields(_ model.FieldWriter) {}
+func (s *MarkAlertSeenArgsList) DecodeFields(_ model.FieldReader) {}
+
+func (m *MarkAlertSeenArgs) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+type UnseenCountArgs struct {
+	TenantId string
+	RecipientId string
+	SourceModule string
+}
+
+func (m *UnseenCountArgs) ModelName() string { return "unseen_count_args" }
+
+func (m *UnseenCountArgs) Schema() []model.Field { return UnseenCountArgsModel.Fields }
+
+func (m *UnseenCountArgs) Pointers() []any { return []any{&m.TenantId, &m.RecipientId, &m.SourceModule} }
+
+func (m *UnseenCountArgs) IsNil() bool { return m == nil }
+
+func (m *UnseenCountArgs) EncodeFields(w model.FieldWriter) {
+	w.String("tenant_id", m.TenantId)
+	w.String("recipient_id", m.RecipientId)
+	if m.SourceModule != "" { w.String("source_module", m.SourceModule) }
+}
+
+func (m *UnseenCountArgs) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("recipient_id"); ok { m.RecipientId = v }
+	if v, ok := r.String("source_module"); ok { m.SourceModule = v }
+}
+
+type UnseenCountArgsList []*UnseenCountArgs
+
+func (s *UnseenCountArgsList) Len() int             { return len(*s) }
+func (s *UnseenCountArgsList) At(i int) model.Fielder { return (*s)[i] }
+func (s *UnseenCountArgsList) Append() model.Fielder  { v := &UnseenCountArgs{}; *s = append(*s, v); return v }
+func (s *UnseenCountArgsList) IsNil() bool          { return s == nil }
+func (s *UnseenCountArgsList) EncodeFields(_ model.FieldWriter) {}
+func (s *UnseenCountArgsList) DecodeFields(_ model.FieldReader) {}
+
+func (m *UnseenCountArgs) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+type UnseenCountResult struct {
+	Count int64
+}
+
+func (m *UnseenCountResult) ModelName() string { return "unseen_count_result" }
+
+func (m *UnseenCountResult) Schema() []model.Field { return UnseenCountResultModel.Fields }
+
+func (m *UnseenCountResult) Pointers() []any { return []any{&m.Count} }
+
+func (m *UnseenCountResult) IsNil() bool { return m == nil }
+
+func (m *UnseenCountResult) EncodeFields(w model.FieldWriter) {
+	w.Int("count", m.Count)
+}
+
+func (m *UnseenCountResult) DecodeFields(r model.FieldReader) {
+	if v, ok := r.Int("count"); ok { m.Count = v }
+}
+
+type UnseenCountResultList []*UnseenCountResult
+
+func (s *UnseenCountResultList) Len() int             { return len(*s) }
+func (s *UnseenCountResultList) At(i int) model.Fielder { return (*s)[i] }
+func (s *UnseenCountResultList) Append() model.Fielder  { v := &UnseenCountResult{}; *s = append(*s, v); return v }
+func (s *UnseenCountResultList) IsNil() bool          { return s == nil }
+func (s *UnseenCountResultList) EncodeFields(_ model.FieldWriter) {}
+func (s *UnseenCountResultList) DecodeFields(_ model.FieldReader) {}
+
+func (m *UnseenCountResult) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
 type ListChannelsArgs struct {
 	TenantId string
 }
@@ -726,21 +751,15 @@ func (m *ListChannelsArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ListChannelsArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
 }
 
 type ListChannelsArgsList []*ListChannelsArgs
 
-func (s *ListChannelsArgsList) Len() int               { return len(*s) }
+func (s *ListChannelsArgsList) Len() int             { return len(*s) }
 func (s *ListChannelsArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *ListChannelsArgsList) Append() model.Fielder {
-	v := &ListChannelsArgs{}
-	*s = append(*s, v)
-	return v
-}
-func (s *ListChannelsArgsList) IsNil() bool                      { return s == nil }
+func (s *ListChannelsArgsList) Append() model.Fielder  { v := &ListChannelsArgs{}; *s = append(*s, v); return v }
+func (s *ListChannelsArgsList) IsNil() bool          { return s == nil }
 func (s *ListChannelsArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *ListChannelsArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -749,7 +768,7 @@ func (m *ListChannelsArgs) Validate(action byte) error {
 }
 
 type ListSettingsArgs struct {
-	TenantId  string
+	TenantId string
 	ChannelId string
 }
 
@@ -767,24 +786,16 @@ func (m *ListSettingsArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ListSettingsArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("channel_id"); ok {
-		m.ChannelId = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("channel_id"); ok { m.ChannelId = v }
 }
 
 type ListSettingsArgsList []*ListSettingsArgs
 
-func (s *ListSettingsArgsList) Len() int               { return len(*s) }
+func (s *ListSettingsArgsList) Len() int             { return len(*s) }
 func (s *ListSettingsArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *ListSettingsArgsList) Append() model.Fielder {
-	v := &ListSettingsArgs{}
-	*s = append(*s, v)
-	return v
-}
-func (s *ListSettingsArgsList) IsNil() bool                      { return s == nil }
+func (s *ListSettingsArgsList) Append() model.Fielder  { v := &ListSettingsArgs{}; *s = append(*s, v); return v }
+func (s *ListSettingsArgsList) IsNil() bool          { return s == nil }
 func (s *ListSettingsArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *ListSettingsArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -809,21 +820,15 @@ func (m *ListRulesArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ListRulesArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
 }
 
 type ListRulesArgsList []*ListRulesArgs
 
-func (s *ListRulesArgsList) Len() int               { return len(*s) }
+func (s *ListRulesArgsList) Len() int             { return len(*s) }
 func (s *ListRulesArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *ListRulesArgsList) Append() model.Fielder {
-	v := &ListRulesArgs{}
-	*s = append(*s, v)
-	return v
-}
-func (s *ListRulesArgsList) IsNil() bool                      { return s == nil }
+func (s *ListRulesArgsList) Append() model.Fielder  { v := &ListRulesArgs{}; *s = append(*s, v); return v }
+func (s *ListRulesArgsList) IsNil() bool          { return s == nil }
 func (s *ListRulesArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *ListRulesArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -833,7 +838,7 @@ func (m *ListRulesArgs) Validate(action byte) error {
 
 type ListAssignmentsArgs struct {
 	TenantId string
-	Scope    string
+	Scope string
 }
 
 func (m *ListAssignmentsArgs) ModelName() string { return "list_assignments_args" }
@@ -850,24 +855,16 @@ func (m *ListAssignmentsArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ListAssignmentsArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("scope"); ok {
-		m.Scope = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("scope"); ok { m.Scope = v }
 }
 
 type ListAssignmentsArgsList []*ListAssignmentsArgs
 
-func (s *ListAssignmentsArgsList) Len() int               { return len(*s) }
+func (s *ListAssignmentsArgsList) Len() int             { return len(*s) }
 func (s *ListAssignmentsArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *ListAssignmentsArgsList) Append() model.Fielder {
-	v := &ListAssignmentsArgs{}
-	*s = append(*s, v)
-	return v
-}
-func (s *ListAssignmentsArgsList) IsNil() bool                      { return s == nil }
+func (s *ListAssignmentsArgsList) Append() model.Fielder  { v := &ListAssignmentsArgs{}; *s = append(*s, v); return v }
+func (s *ListAssignmentsArgsList) IsNil() bool          { return s == nil }
 func (s *ListAssignmentsArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *ListAssignmentsArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -877,9 +874,9 @@ func (m *ListAssignmentsArgs) Validate(action byte) error {
 
 type ListAlertsArgs struct {
 	TenantId string
-	Scope    string
+	Scope string
 	OpenOnly bool
-	Limit    int64
+	Limit int64
 }
 
 func (m *ListAlertsArgs) ModelName() string { return "list_alerts_args" }
@@ -898,30 +895,18 @@ func (m *ListAlertsArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ListAlertsArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("scope"); ok {
-		m.Scope = v
-	}
-	if v, ok := r.Bool("open_only"); ok {
-		m.OpenOnly = v
-	}
-	if v, ok := r.Int("limit"); ok {
-		m.Limit = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("scope"); ok { m.Scope = v }
+	if v, ok := r.Bool("open_only"); ok { m.OpenOnly = v }
+	if v, ok := r.Int("limit"); ok { m.Limit = v }
 }
 
 type ListAlertsArgsList []*ListAlertsArgs
 
-func (s *ListAlertsArgsList) Len() int               { return len(*s) }
+func (s *ListAlertsArgsList) Len() int             { return len(*s) }
 func (s *ListAlertsArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *ListAlertsArgsList) Append() model.Fielder {
-	v := &ListAlertsArgs{}
-	*s = append(*s, v)
-	return v
-}
-func (s *ListAlertsArgsList) IsNil() bool                      { return s == nil }
+func (s *ListAlertsArgsList) Append() model.Fielder  { v := &ListAlertsArgs{}; *s = append(*s, v); return v }
+func (s *ListAlertsArgsList) IsNil() bool          { return s == nil }
 func (s *ListAlertsArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *ListAlertsArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -930,19 +915,17 @@ func (m *ListAlertsArgs) Validate(action byte) error {
 }
 
 type ListDeliveriesArgs struct {
-	TenantId   string
-	AlertId    string
+	TenantId string
+	AlertId string
 	FailedOnly bool
-	Limit      int64
+	Limit int64
 }
 
 func (m *ListDeliveriesArgs) ModelName() string { return "list_deliveries_args" }
 
 func (m *ListDeliveriesArgs) Schema() []model.Field { return ListDeliveriesArgsModel.Fields }
 
-func (m *ListDeliveriesArgs) Pointers() []any {
-	return []any{&m.TenantId, &m.AlertId, &m.FailedOnly, &m.Limit}
-}
+func (m *ListDeliveriesArgs) Pointers() []any { return []any{&m.TenantId, &m.AlertId, &m.FailedOnly, &m.Limit} }
 
 func (m *ListDeliveriesArgs) IsNil() bool { return m == nil }
 
@@ -954,30 +937,18 @@ func (m *ListDeliveriesArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ListDeliveriesArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("alert_id"); ok {
-		m.AlertId = v
-	}
-	if v, ok := r.Bool("failed_only"); ok {
-		m.FailedOnly = v
-	}
-	if v, ok := r.Int("limit"); ok {
-		m.Limit = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("alert_id"); ok { m.AlertId = v }
+	if v, ok := r.Bool("failed_only"); ok { m.FailedOnly = v }
+	if v, ok := r.Int("limit"); ok { m.Limit = v }
 }
 
 type ListDeliveriesArgsList []*ListDeliveriesArgs
 
-func (s *ListDeliveriesArgsList) Len() int               { return len(*s) }
+func (s *ListDeliveriesArgsList) Len() int             { return len(*s) }
 func (s *ListDeliveriesArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *ListDeliveriesArgsList) Append() model.Fielder {
-	v := &ListDeliveriesArgs{}
-	*s = append(*s, v)
-	return v
-}
-func (s *ListDeliveriesArgsList) IsNil() bool                      { return s == nil }
+func (s *ListDeliveriesArgsList) Append() model.Fielder  { v := &ListDeliveriesArgs{}; *s = append(*s, v); return v }
+func (s *ListDeliveriesArgsList) IsNil() bool          { return s == nil }
 func (s *ListDeliveriesArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *ListDeliveriesArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -1002,17 +973,15 @@ func (m *TenantArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *TenantArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
 }
 
 type TenantArgsList []*TenantArgs
 
-func (s *TenantArgsList) Len() int                         { return len(*s) }
-func (s *TenantArgsList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *TenantArgsList) Append() model.Fielder            { v := &TenantArgs{}; *s = append(*s, v); return v }
-func (s *TenantArgsList) IsNil() bool                      { return s == nil }
+func (s *TenantArgsList) Len() int             { return len(*s) }
+func (s *TenantArgsList) At(i int) model.Fielder { return (*s)[i] }
+func (s *TenantArgsList) Append() model.Fielder  { v := &TenantArgs{}; *s = append(*s, v); return v }
+func (s *TenantArgsList) IsNil() bool          { return s == nil }
 func (s *TenantArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *TenantArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -1022,7 +991,7 @@ func (m *TenantArgs) Validate(action byte) error {
 
 type IdArgs struct {
 	TenantId string
-	Id       string
+	Id string
 }
 
 func (m *IdArgs) ModelName() string { return "id_args" }
@@ -1039,20 +1008,16 @@ func (m *IdArgs) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *IdArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok {
-		m.TenantId = v
-	}
-	if v, ok := r.String("id"); ok {
-		m.Id = v
-	}
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("id"); ok { m.Id = v }
 }
 
 type IdArgsList []*IdArgs
 
-func (s *IdArgsList) Len() int                         { return len(*s) }
-func (s *IdArgsList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *IdArgsList) Append() model.Fielder            { v := &IdArgs{}; *s = append(*s, v); return v }
-func (s *IdArgsList) IsNil() bool                      { return s == nil }
+func (s *IdArgsList) Len() int             { return len(*s) }
+func (s *IdArgsList) At(i int) model.Fielder { return (*s)[i] }
+func (s *IdArgsList) Append() model.Fielder  { v := &IdArgs{}; *s = append(*s, v); return v }
+func (s *IdArgsList) IsNil() bool          { return s == nil }
 func (s *IdArgsList) EncodeFields(_ model.FieldWriter) {}
 func (s *IdArgsList) DecodeFields(_ model.FieldReader) {}
 
@@ -1061,10 +1026,10 @@ func (m *IdArgs) Validate(action byte) error {
 }
 
 type ScopeSummary struct {
-	Scope    string
-	Infos    int64
+	Scope string
+	Infos int64
 	Warnings int64
-	Errors   int64
+	Errors int64
 }
 
 func (m *ScopeSummary) ModelName() string { return "scope_summary" }
@@ -1083,26 +1048,18 @@ func (m *ScopeSummary) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *ScopeSummary) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("scope"); ok {
-		m.Scope = v
-	}
-	if v, ok := r.Int("infos"); ok {
-		m.Infos = v
-	}
-	if v, ok := r.Int("warnings"); ok {
-		m.Warnings = v
-	}
-	if v, ok := r.Int("errors"); ok {
-		m.Errors = v
-	}
+	if v, ok := r.String("scope"); ok { m.Scope = v }
+	if v, ok := r.Int("infos"); ok { m.Infos = v }
+	if v, ok := r.Int("warnings"); ok { m.Warnings = v }
+	if v, ok := r.Int("errors"); ok { m.Errors = v }
 }
 
 type ScopeSummaryList []*ScopeSummary
 
-func (s *ScopeSummaryList) Len() int                         { return len(*s) }
-func (s *ScopeSummaryList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *ScopeSummaryList) Append() model.Fielder            { v := &ScopeSummary{}; *s = append(*s, v); return v }
-func (s *ScopeSummaryList) IsNil() bool                      { return s == nil }
+func (s *ScopeSummaryList) Len() int             { return len(*s) }
+func (s *ScopeSummaryList) At(i int) model.Fielder { return (*s)[i] }
+func (s *ScopeSummaryList) Append() model.Fielder  { v := &ScopeSummary{}; *s = append(*s, v); return v }
+func (s *ScopeSummaryList) IsNil() bool          { return s == nil }
 func (s *ScopeSummaryList) EncodeFields(_ model.FieldWriter) {}
 func (s *ScopeSummaryList) DecodeFields(_ model.FieldReader) {}
 
@@ -1111,9 +1068,9 @@ func (m *ScopeSummary) Validate(action byte) error {
 }
 
 type Health struct {
-	ConfigError      string
-	RuntimeError     string
-	OpenAlerts       int64
+	ConfigError string
+	RuntimeError string
+	OpenAlerts int64
 	FailedDeliveries int64
 }
 
@@ -1121,9 +1078,7 @@ func (m *Health) ModelName() string { return "health" }
 
 func (m *Health) Schema() []model.Field { return HealthModel.Fields }
 
-func (m *Health) Pointers() []any {
-	return []any{&m.ConfigError, &m.RuntimeError, &m.OpenAlerts, &m.FailedDeliveries}
-}
+func (m *Health) Pointers() []any { return []any{&m.ConfigError, &m.RuntimeError, &m.OpenAlerts, &m.FailedDeliveries} }
 
 func (m *Health) IsNil() bool { return m == nil }
 
@@ -1135,26 +1090,18 @@ func (m *Health) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *Health) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("config_error"); ok {
-		m.ConfigError = v
-	}
-	if v, ok := r.String("runtime_error"); ok {
-		m.RuntimeError = v
-	}
-	if v, ok := r.Int("open_alerts"); ok {
-		m.OpenAlerts = v
-	}
-	if v, ok := r.Int("failed_deliveries"); ok {
-		m.FailedDeliveries = v
-	}
+	if v, ok := r.String("config_error"); ok { m.ConfigError = v }
+	if v, ok := r.String("runtime_error"); ok { m.RuntimeError = v }
+	if v, ok := r.Int("open_alerts"); ok { m.OpenAlerts = v }
+	if v, ok := r.Int("failed_deliveries"); ok { m.FailedDeliveries = v }
 }
 
 type HealthList []*Health
 
-func (s *HealthList) Len() int                         { return len(*s) }
-func (s *HealthList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *HealthList) Append() model.Fielder            { v := &Health{}; *s = append(*s, v); return v }
-func (s *HealthList) IsNil() bool                      { return s == nil }
+func (s *HealthList) Len() int             { return len(*s) }
+func (s *HealthList) At(i int) model.Fielder { return (*s)[i] }
+func (s *HealthList) Append() model.Fielder  { v := &Health{}; *s = append(*s, v); return v }
+func (s *HealthList) IsNil() bool          { return s == nil }
 func (s *HealthList) EncodeFields(_ model.FieldWriter) {}
 func (s *HealthList) DecodeFields(_ model.FieldReader) {}
 

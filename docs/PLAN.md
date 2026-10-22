@@ -3,8 +3,10 @@ PLAN: "feat!: alert_manager redesign (inbox, seen tracking, manual alert, origin
 TAG: v0.1.0
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 1628350595956705689
+PR: https://github.com/veltylabs/alert_manager/pull/1
+REVIEWED_COMMIT: 6e32152856ecdd7030c8438e2e07ea302745eddc
 ---
 
 > Read AGENTS.md at the repo root before any change.
@@ -219,3 +221,7 @@ All green: vet ✅, race ✅, tests ✅.
 | 3 | Inbox View | `view.go` |
 | 4 | Spanish Docs & Comments | `README.md`, `docs/ARCHITECTURE.md`, `lang.json` |
 | 5 | Tests | `tests/alert_test.go`, `tests/pipeline_test.go` |
+
+## Executor notes
+- `seen_at` in `AlertDeliveryModel` initially had `OmitEmpty: true` configured per Stage 1 docs, which caused it to omit inserting `0` values. Removed `OmitEmpty: true` so ORM explicitly matches `.Eq(0)` correctly.
+- Added `personWithID` to test rig so explicit `RecipientId`s can be passed to tests.

@@ -29,7 +29,15 @@ func (m *AlertAssignment) Item() view.Item {
 	return view.Item{ID: m.Id, Label: m.Name, Description: m.Scope}
 }
 func (m *AlertRecord) Item() view.Item {
-	return view.Item{ID: m.Id, Label: m.Subject, Description: m.Scope}
+	desc := m.Scope
+	if m.SourceModule != "" {
+		if desc != "" {
+			desc += " — " + m.SourceModule
+		} else {
+			desc = m.SourceModule
+		}
+	}
+	return view.Item{ID: m.Id, Label: m.Subject, Description: desc}
 }
 func (m *AlertDelivery) Item() view.Item {
 	return view.Item{ID: m.Id, Label: m.RecipientName, Description: m.Channel}
@@ -71,9 +79,17 @@ func NewAssignmentView(caller router.Caller) view.Presenter {
 // NewAlertView builds the read-only Presenter of the inbox. Resolving an alert is the operation resolve_alert.
 func NewAlertView(caller router.Caller) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListAlerts},
+		view.Ops{
+			Module: ModelName,
+			List: OpListAlerts,
+			Actions: []view.Action{
+				{Op: OpResolveAlert},
+				{Op: OpMarkAlertSeen},
+				{Op: OpRaiseManualAlert},
+			},
+		},
 		func() model.ModelSlice { return &AlertRecordList{} })
-	return view.New(b, &AlertRecord{}, view.WithTitle(titleAlerts))
+	return view.New(b, &AlertRecord{}, view.WithTitle("Bandeja"))
 }
 
 // NewDeliveryView builds the read-only Presenter of the delivery log.

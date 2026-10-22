@@ -33,6 +33,10 @@ const (
 	OpSummary        = "summary"
 	OpHealth         = "health"
 	OpReload         = "reload"
+
+	OpRaiseManualAlert = "raise_manual_alert"
+	OpMarkAlertSeen    = "mark_alert_seen"
+	OpUnseenCount      = "unseen_count"
 )
 
 // Resources of the RBAC. One per table, so that a role can be granted exactly one. The two last are not tables:
@@ -78,6 +82,10 @@ func (m *Module) MountOperations(reg router.OperationRegistry) {
 	reg.Operation(OpSummary, m.opSummary).Requires(resSummary, model.Read).Accepts(&TenantArgs{})
 	reg.Operation(OpHealth, m.opHealth).Requires(resHealth, model.Read).Accepts(&TenantArgs{})
 	reg.Operation(OpReload, m.opReload).Requires(resChannel, model.Update).Accepts(&TenantArgs{})
+
+	reg.Operation(OpRaiseManualAlert, m.opRaiseManualAlert).Requires(resRecord, model.Create).Accepts(&RaiseManualAlertArgs{})
+	reg.Operation(OpMarkAlertSeen, m.opMarkAlertSeen).Requires(resRecord, model.Update).Accepts(&MarkAlertSeenArgs{})
+	reg.Operation(OpUnseenCount, m.opUnseenCount).Requires(resRecord, model.Read).Accepts(&UnseenCountArgs{})
 }
 
 var _ router.OperationModule = (*Module)(nil)
@@ -153,6 +161,41 @@ func (m *Module) opHealth(ctx router.Context) {
 	}
 	h, err := m.Health(args)
 	answer(ctx, &h, err)
+}
+
+func (m *Module) opRaiseManualAlert(ctx router.Context) {
+	var args RaiseManualAlertArgs
+	if err := ctx.Decode(&args); err != nil {
+		writeError(ctx, decodeError{err})
+		return
+	}
+	rec, err := m.RaiseManual(args)
+	answer(ctx, &rec, err)
+}
+
+func (m *Module) opMarkAlertSeen(ctx router.Context) {
+	var args MarkAlertSeenArgs
+	if err := ctx.Decode(&args); err != nil {
+		writeError(ctx, decodeError{err})
+		return
+	}
+	err := m.MarkSeen(args.TenantId, args.AlertId, args.RecipientId)
+	if err != nil {
+		writeError(ctx, err)
+		return
+	}
+	ctx.WriteStatus(200)
+}
+
+func (m *Module) opUnseenCount(ctx router.Context) {
+	var args UnseenCountArgs
+	if err := ctx.Decode(&args); err != nil {
+		writeError(ctx, decodeError{err})
+		return
+	}
+	count, err := m.UnseenCount(args.TenantId, args.RecipientId, args.SourceModule)
+	res := UnseenCountResult{Count: int64(count)}
+	answer(ctx, &res, err)
 }
 
 // opReload reloads the channels and answers the health that results, so that the caller sees at once what is still wrong.
