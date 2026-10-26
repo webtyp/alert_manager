@@ -45,57 +45,63 @@ func (m *AlertDelivery) Item() view.Item {
 
 // NewChannelView builds the Presenter of the channels: the engine a renderer (crudview or any other) wraps. The app picks
 // the renderer; this module imports only view, model and router.
-func NewChannelView(caller router.Caller) view.Presenter {
+func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListChannels, Save: OpUpsertChannel, Update: OpUpdateChannel, Delete: OpDeleteChannel},
 		func() model.ModelSlice { return &AlertChannelList{} })
-	return view.New(b, &AlertChannel{}, view.WithTitle(titleChannels))
+	allOpts := append([]view.Option{view.WithTitle(titleChannels)}, opts...)
+	return view.New(b, &AlertChannel{}, allOpts...)
 }
 
 // NewSettingView builds the Presenter of the channel settings.
-func NewSettingView(caller router.Caller) view.Presenter {
+func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListSettings, Save: OpUpsertSetting, Update: OpUpdateSetting, Delete: OpDeleteSetting},
 		func() model.ModelSlice { return &AlertChannelSettingList{} })
-	return view.New(b, &AlertChannelSetting{}, view.WithTitle(titleSettings))
+	allOpts := append([]view.Option{view.WithTitle(titleSettings)}, opts...)
+	return view.New(b, &AlertChannelSetting{}, allOpts...)
 }
 
 // NewRuleView builds the Presenter of the rules.
-func NewRuleView(caller router.Caller) view.Presenter {
+func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListRules, Save: OpUpsertRule, Update: OpUpdateRule, Delete: OpDeleteRule},
 		func() model.ModelSlice { return &AlertRuleList{} })
-	return view.New(b, &AlertRule{}, view.WithTitle(titleRules))
+	allOpts := append([]view.Option{view.WithTitle(titleRules)}, opts...)
+	return view.New(b, &AlertRule{}, allOpts...)
 }
 
 // NewAssignmentView builds the Presenter of the people to notify.
-func NewAssignmentView(caller router.Caller) view.Presenter {
+func NewAssignmentView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListAssignments, Save: OpUpsertAssignment, Update: OpUpdateAssignment, Delete: OpDeleteAssignment},
 		func() model.ModelSlice { return &AlertAssignmentList{} })
-	return view.New(b, &AlertAssignment{}, view.WithTitle(titleAssignments))
+	allOpts := append([]view.Option{view.WithTitle(titleAssignments)}, opts...)
+	return view.New(b, &AlertAssignment{}, allOpts...)
 }
 
 // NewAlertView builds the read-only Presenter of the inbox. Resolving an alert is the operation resolve_alert.
-func NewAlertView(caller router.Caller) view.Presenter {
+func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{
 			Module: ModelName,
 			List: OpListAlerts,
 			Actions: []view.Action{
-				{Op: OpResolveAlert},
-				{Op: OpMarkAlertSeen},
-				{Op: OpRaiseManualAlert},
+				{Op: OpResolveAlert, Label: "Resolver"},
+				{Op: OpMarkAlertSeen, Label: "Marcar como visto"},
+				{Op: OpRaiseManualAlert, Label: "Aviso manual"},
 			},
 		},
 		func() model.ModelSlice { return &AlertRecordList{} })
-	return view.New(b, &AlertRecord{}, view.WithTitle("Bandeja"))
+	allOpts := append([]view.Option{view.WithTitle("Bandeja")}, opts...)
+	return view.New(b, &AlertRecord{}, allOpts...)
 }
 
 // NewDeliveryView builds the read-only Presenter of the delivery log.
-func NewDeliveryView(caller router.Caller) view.Presenter {
+func NewDeliveryView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListDeliveries},
 		func() model.ModelSlice { return &AlertDeliveryList{} })
-	return view.New(b, &AlertDelivery{}, view.WithTitle(titleDeliveries))
+	allOpts := append([]view.Option{view.WithTitle(titleDeliveries)}, opts...)
+	return view.New(b, &AlertDelivery{}, allOpts...)
 }

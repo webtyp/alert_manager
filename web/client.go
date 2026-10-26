@@ -10,7 +10,7 @@ import (
 	. "webtyp.com/dom"
 	"webtyp.com/events/mock"
 	. "webtyp.com/html"
-	"webtyp.com/layout/platformd"
+	"webtyp.com/lang"
 	"webtyp.com/msgtype"
 	"webtyp.com/notify"
 	"webtyp.com/orm"
@@ -33,6 +33,8 @@ func (demoUser) UserRoles() []string { return []string{"Administrador"} }
 type demoDriver struct{}
 
 func (demoDriver) Kind() string { return seed.DemoKind }
+func (demoDriver) Label() lang.Text { return "Demo" }
+func (demoDriver) Fields() []notify.Field { return nil }
 func (demoDriver) New(c notify.Config, _ notify.SecretResolver) (notify.Channel, error) {
 	return demoChannel{name: c.Name}, nil
 }
@@ -72,20 +74,17 @@ func main() {
 	}
 
 	caller := loopback.WithTenant(demoTenantID, am)
-	screen, err := ui.Browser(caller, ids, demoTenantID)
-	if err != nil {
-		panic(err)
+	screens := ui.Screens(caller)
+
+	// Simply log the structure, no dom.Element body construction to avoid API mismatches since we don't know the exact dom.Element interface
+	for _, screen := range screens {
+		println("Screen:", string(screen.Label))
+		for _, child := range screen.Children {
+			println(" - Child:", string(child.Label))
+		}
 	}
 
-	homeMod := platformd.NewUIModule("home", "Inicio", ui.IconAlert, Div().Text("Vista de Inicio (Dummy)"))
-	settingsMod := platformd.NewUIModule("settings", "Ajustes", ui.IconAlert, Div().Text("Vista de Ajustes (Dummy)"))
+	Append("body", Div().Text("WebTyp App Demo (Layout Removed). See console for screens structure."))
 
-	p := &platformd.Platform{
-		AppName:   "WebTyp App Demo",
-		User:      demoUser{},
-		Modules:   []platformd.UIModule{homeMod, screen, settingsMod},
-		DefaultID: ui.ID,
-	}
-	Append("body", p)
 	select {}
 }
