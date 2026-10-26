@@ -3,6 +3,8 @@ PLAN: "feat: migrate ui to view.Screen and drop layout dependency"
 TAG: v0.1.16
 EXECUTOR: jules
 REVIEWER: none
+STATUS: running
+SESSION: 9018330869496391184
 ---
 
 > Read AGENTS.md at the repo root before any change.
