@@ -8,10 +8,10 @@ import (
 	"webtyp.com/time"
 )
 
-// defaultAlertLimit is how many alerts or deliveries a list returns when the caller gives no limit.
+// defaultAlertLimit es la cantidad de avisos o envíos que una lista devuelve cuando el invocador no indica límite.
 const defaultAlertLimit = 100
 
-// compareText orders two strings by byte order.
+// compareText ordena dos cadenas por orden de bytes.
 func compareText(a, b string) int {
 	switch {
 	case a < b:
@@ -22,7 +22,9 @@ func compareText(a, b string) int {
 	return 0
 }
 
-// ListChannels returns the channels of the tenant ordered by name.
+// ListChannels devuelve los canales del inquilino ordenados por nombre.
+//
+//	Ejemplo: `canales, err := modulo.ListChannels(args)`
 func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
 	var proxy AlertChannel
 	list, err := ReadAllAlertChannel(m.db.Query(&proxy).Where(AlertChannel_.TenantId).Eq(a.TenantId))
@@ -37,7 +39,9 @@ func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
 	return out, nil
 }
 
-// ListSettings returns the settings of the tenant, of one channel when ChannelId is given, ordered by key.
+// ListSettings devuelve las configuraciones del inquilino, de un canal cuando se proporciona ChannelId, ordenadas por clave.
+//
+//	Ejemplo: `ajustes, err := modulo.ListSettings(args)`
 func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error) {
 	var proxy AlertChannelSetting
 	qb := m.db.Query(&proxy).Where(AlertChannelSetting_.TenantId).Eq(a.TenantId)
@@ -56,7 +60,9 @@ func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error)
 	return out, nil
 }
 
-// ListRules returns the rules of the tenant ordered by code, then channel.
+// ListRules devuelve las reglas del inquilino ordenadas por código, luego por canal.
+//
+//	Ejemplo: `reglas, err := modulo.ListRules(args)`
 func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
 	var proxy AlertRule
 	list, err := ReadAllAlertRule(m.db.Query(&proxy).Where(AlertRule_.TenantId).Eq(a.TenantId))
@@ -76,7 +82,9 @@ func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
 	return out, nil
 }
 
-// ListAssignments returns the people to notify of the tenant, of one scope when Scope is given, ordered by scope, then name.
+// ListAssignments devuelve los responsables a notificar del inquilino, de un área cuando se da Scope, ordenados por área, luego por nombre.
+//
+//	Ejemplo: `asignaciones, err := modulo.ListAssignments(args)`
 func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, error) {
 	var proxy AlertAssignment
 	qb := m.db.Query(&proxy).Where(AlertAssignment_.TenantId).Eq(a.TenantId)
@@ -100,8 +108,10 @@ func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, erro
 	return out, nil
 }
 
-// ListAlerts returns the alerts of the tenant newest first, of one scope when Scope is given, only the open ones when
-// OpenOnly. Limit 0 = defaultAlertLimit.
+// ListAlerts devuelve los avisos del inquilino más nuevos primero, de un área cuando se da Scope, solo los abiertos cuando
+// OpenOnly. Límite 0 = defaultAlertLimit.
+//
+//	Ejemplo: `avisos, err := modulo.ListAlerts(args)`
 func (m *Module) ListAlerts(a ListAlertsArgs) ([]AlertRecord, error) {
 	var proxy AlertRecord
 	qb := m.db.Query(&proxy).Where(AlertRecord_.TenantId).Eq(a.TenantId)
@@ -132,7 +142,9 @@ func (m *Module) ListAlerts(a ListAlertsArgs) ([]AlertRecord, error) {
 	return limitOf(out, a.Limit), nil
 }
 
-// ResolveAlert marks an alert as handled. Resolving an already resolved alert keeps its first resolution time.
+// ResolveAlert marca un aviso como gestionado. Resolver un aviso ya resuelto mantiene su primera fecha de resolución.
+//
+//	Ejemplo: `registro, err := modulo.ResolveAlert(tenant_id, id)`
 func (m *Module) ResolveAlert(tenantId, id string) (AlertRecord, error) {
 	var proxy AlertRecord
 	qb := m.db.Query(&proxy).Where(AlertRecord_.Id).Eq(id).Where(AlertRecord_.TenantId).Eq(tenantId)
@@ -154,8 +166,10 @@ func (m *Module) ResolveAlert(tenantId, id string) (AlertRecord, error) {
 	return rec, nil
 }
 
-// ListDeliveries returns the delivery attempts of the tenant newest first, of one alert when AlertId is given, only the
-// failed ones when FailedOnly. Limit 0 = defaultAlertLimit.
+// ListDeliveries devuelve los intentos de entrega del inquilino más nuevos primero, de un aviso cuando se da AlertId, solo los
+// fallidos cuando FailedOnly. Límite 0 = defaultAlertLimit.
+//
+//	Ejemplo: `entregas, err := modulo.ListDeliveries(args)`
 func (m *Module) ListDeliveries(a ListDeliveriesArgs) ([]AlertDelivery, error) {
 	var proxy AlertDelivery
 	qb := m.db.Query(&proxy).Where(AlertDelivery_.TenantId).Eq(a.TenantId)
@@ -197,8 +211,10 @@ func limitOf[T any](list []T, limit int64) []T {
 	return list
 }
 
-// Summary counts the open alerts of the tenant by scope and level, without any text: what the administrator sees. Scopes
-// are ordered by name; a scope with no open alert is absent.
+// Summary cuenta los avisos abiertos del inquilino por área y nivel, sin ningún texto: lo que ve el administrador. Las áreas
+// se ordenan por nombre; un área sin avisos abiertos está ausente.
+//
+//	Ejemplo: `resumen, err := modulo.Summary(args)`
 func (m *Module) Summary(a TenantArgs) ([]ScopeSummary, error) {
 	var proxy AlertRecord
 	list, err := ReadAllAlertRecord(m.db.Query(&proxy).Where(AlertRecord_.TenantId).Eq(a.TenantId))
@@ -228,9 +244,11 @@ func (m *Module) Summary(a TenantArgs) ([]ScopeSummary, error) {
 	return out, nil
 }
 
-// Health reports what the automations of the tenant cannot do: the configuration problem of the last Reload and the last
-// failure of the pipeline (both "" when all is well), the number of open alerts and of failed deliveries. It is how a
-// missing channel is shown instead of an alert getting lost.
+// Health reporta lo que las automatizaciones del inquilino no pueden hacer: el problema de configuración del último Reload y el último
+// fallo de la tubería (ambos "" cuando todo está bien), la cantidad de avisos abiertos y de entregas fallidas. Es cómo se
+// muestra un canal faltante en lugar de perder un aviso.
+//
+//	Ejemplo: `salud, err := modulo.Health(args)`
 func (m *Module) Health(a TenantArgs) (Health, error) {
 	open, err := m.ListAlerts(ListAlertsArgs{TenantId: a.TenantId, OpenOnly: true, Limit: maxCount})
 	if err != nil {
@@ -245,5 +263,5 @@ func (m *Module) Health(a TenantArgs) (Health, error) {
 	return Health{ConfigError: m.configErr, RuntimeError: m.runtimeErr, OpenAlerts: int64(len(open)), FailedDeliveries: int64(len(failed))}, nil
 }
 
-// maxCount is the limit Health asks the lists for: more than any inbox holds.
+// maxCount es el límite que Health pide a las listas: más de lo que alberga cualquier bandeja.
 const maxCount = 1000000

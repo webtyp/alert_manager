@@ -2,10 +2,10 @@ package ui
 
 import "webtyp.com/svg"
 
-// ID is the identity of the module's screen: the RBAC prefix on the server and the route of the navigation on the client.
+// ID es la identidad de la pantalla del módulo: el prefijo de RBAC en el servidor y la ruta de navegación en el cliente.
 const ID = "alert"
 
-// Label is the text of the navigation entry.
+// Label es el texto de la entrada de navegación.
 const Label = "Avisos"
 
 const (

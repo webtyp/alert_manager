@@ -5,63 +5,71 @@ import (
 	"webtyp.com/model"
 )
 
-// ModelName is the wire and RBAC prefix of the module: operations are called "<ModelName>.<op>".
+// ModelName es el prefijo para la red y RBAC del módulo: las operaciones se llaman "<ModelName>.<op>".
 const ModelName = "alert"
 
-// AlertChannelModel is one channel instance the application configured (webtyp.com/notify.Config without its settings).
-// kind names the driver that builds it ("email", "whatsapp"); name is what the rules refer to. A disabled channel is never built.
+// AlertChannelModel es una instancia de canal configurada por la aplicación (webtyp.com/notify.Config sin sus configuraciones).
+// kind nombra el controlador que lo construye ("email", "whatsapp"); name es a lo que se refieren las reglas. Un canal deshabilitado nunca se construye.
+//
+//	Ejemplo: `canal := model.NewAlertChannel(AlertChannelModel)`
 var AlertChannelModel = model.Definition{
 	Name: "alert_channel",
 	Fields: model.Fields{
 		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true},
-		{Name: "name", Type: input.Text(), Label: "Name", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'-', '_'}, Minimum: 1, Maximum: 60}},
-		{Name: "kind", Type: input.Text(), Label: "Kind", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_'}, Minimum: 1, Maximum: 30}},
+		{Name: "name", Type: input.Text(), Label: "Name", NotNull: true, Row: model.RowTitle, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'-', '_'}, Minimum: 1, Maximum: 60}},
+		{Name: "kind", Type: input.Text(), Label: "Kind", NotNull: true, Row: model.RowDetail, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_'}, Minimum: 1, Maximum: 30}},
 		{Name: "enabled", Type: input.Checkbox(), Label: "Enabled"},
 		{Name: "updated_at", Type: model.Int(), OmitEmpty: true},
 	},
 }
 
-// AlertChannelSettingModel is one setting of a channel. A public setting keeps its value; a secret keeps only the NAME of
-// the secret in the destination's secret store (is_secret), never the secret itself.
+// AlertChannelSettingModel es una configuración de un canal. Una configuración pública mantiene su valor; un secreto mantiene solo el NOMBRE del
+// secreto en el almacén de secretos del destino (is_secret), nunca el secreto en sí.
+//
+//	Ejemplo: `ajuste := model.NewAlertChannelSetting(AlertChannelSettingModel)`
 var AlertChannelSettingModel = model.Definition{
 	Name: "alert_channel_setting",
 	Fields: model.Fields{
 		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true},
 		{Name: "channel_id", Type: model.Text(), Ref: &AlertChannelModel, DB: &model.FieldDB{RefColumn: "id"}, NotNull: true},
-		{Name: "key", Type: input.Text(), Label: "Key", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 60}},
-		{Name: "value", Type: input.Text(), Label: "Value", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Spaces: true, Extra: []rune{'_', '.', '-', '@', '+', ':', '/'}, Minimum: 1, Maximum: 255}},
+		{Name: "key", Type: input.Text(), Label: "Key", NotNull: true, Row: model.RowTitle, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 60}},
+		{Name: "value", Type: input.Text(), Label: "Value", NotNull: true, Row: model.RowDetail, Permitted: model.Permitted{Letters: true, Numbers: true, Spaces: true, Extra: []rune{'_', '.', '-', '@', '+', ':', '/'}, Minimum: 1, Maximum: 255}},
 		{Name: "is_secret", Type: input.Checkbox(), Label: "Secret name"},
 		{Name: "updated_at", Type: model.Int(), OmitEmpty: true},
 	},
 }
 
-// AlertRuleModel turns one alert code on for one channel. The set of enabled rows with the same code is the
-// notify.Automation of that code. channel_name is a soft reference: a name that no enabled channel carries is reported by
-// Health, not refused, so that a rule can be written before its channel.
+// AlertRuleModel activa un código de aviso para un canal. El conjunto de filas habilitadas con el mismo código es la
+// notify.Automation de ese código. channel_name es una referencia suave: un nombre que ningún canal habilitado lleva es reportado por
+// Health, no rechazado, de modo que se pueda escribir una regla antes que su canal.
+//
+//	Ejemplo: `regla := model.NewAlertRule(AlertRuleModel)`
 var AlertRuleModel = model.Definition{
 	Name: "alert_rule",
 	Fields: model.Fields{
 		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true},
-		{Name: "code", Type: input.Text(), Label: "Alert code", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 80}},
-		{Name: "channel_name", Type: input.Text(), Label: "Channel", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'-', '_'}, Minimum: 1, Maximum: 60}},
+		{Name: "code", Type: input.Text(), Label: "Alert code", NotNull: true, Row: model.RowTitle, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 80}},
+		{Name: "channel_name", Type: input.Text(), Label: "Channel", NotNull: true, Row: model.RowDetail, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'-', '_'}, Minimum: 1, Maximum: 60}},
 		{Name: "enabled", Type: input.Checkbox(), Label: "Enabled"},
 		{Name: "updated_at", Type: model.Int(), OmitEmpty: true},
 	},
 }
 
-// AlertAssignmentModel says who receives the alerts of one scope (an area of the business: "pharmacy", "supplies").
-// recipient_id is the id of the person in its own module (optional); email and phone are the addresses the channels use.
+// AlertAssignmentModel dice quién recibe los avisos de un área (un área del negocio: "farmacia", "suministros").
+// recipient_id es el id de la persona en su propio módulo (opcional); email y phone son las direcciones que usan los canales.
+//
+//	Ejemplo: `asignacion := model.NewAlertAssignment(AlertAssignmentModel)`
 var AlertAssignmentModel = model.Definition{
 	Name: "alert_assignment",
 	Fields: model.Fields{
 		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true},
-		{Name: "scope", Type: input.Text(), Label: "Scope", NotNull: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 60}},
+		{Name: "scope", Type: input.Text(), Label: "Scope", NotNull: true, Row: model.RowDetail, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 60}},
 		{Name: "recipient_id", Type: model.Text(), OmitEmpty: true},
-		{Name: "name", Type: input.Text(), Label: "Name", NotNull: true, Permitted: model.Permitted{Letters: true, Tilde: true, Spaces: true, Extra: []rune{'.', '-'}, Minimum: 1, Maximum: 100}},
+		{Name: "name", Type: input.Text(), Label: "Name", NotNull: true, Row: model.RowTitle, Permitted: model.Permitted{Letters: true, Tilde: true, Spaces: true, Extra: []rune{'.', '-'}, Minimum: 1, Maximum: 100}},
 		{Name: "email", Type: input.Text(), Label: "Email", OmitEmpty: true, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'@', '.', '_', '-', '+'}, Minimum: 3, Maximum: 254}},
 		{Name: "phone", Type: input.Text(), Label: "Phone", OmitEmpty: true, Permitted: model.Permitted{Numbers: true, Extra: []rune{'+'}, Minimum: 8, Maximum: 16}},
 		{Name: "is_active", Type: input.Checkbox(), Label: "Active"},
@@ -69,19 +77,21 @@ var AlertAssignmentModel = model.Definition{
 	},
 }
 
-// AlertRecordModel is an alert that was raised: the in-app inbox. level is a msgtype.Type (Info, Warning, Error);
-// resolved_at is 0 while the alert is open. Append-only except for resolved_at.
+// AlertRecordModel es un aviso que se emitió: la bandeja de entrada en la app. level es un msgtype.Type (Info, Warning, Error);
+// resolved_at es 0 mientras el aviso está abierto. Solo adición excepto para resolved_at.
+//
+//	Ejemplo: `registro := model.NewAlertRecord(AlertRecordModel)`
 var AlertRecordModel = model.Definition{
 	Name: "alert_record",
 	Fields: model.Fields{
 		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true},
 		{Name: "code", Type: model.Text(), NotNull: true},
-		{Name: "scope", Type: model.Text(), OmitEmpty: true},
+		{Name: "scope", Type: model.Text(), OmitEmpty: true, Row: model.RowDetail},
 		{Name: "level", Type: model.Int()},
-		{Name: "subject", Type: model.Text(), NotNull: true},
+		{Name: "subject", Type: model.Text(), NotNull: true, Row: model.RowTitle},
 		{Name: "body", Type: model.Text(), NotNull: true},
-		{Name: "source_module", Type: model.Text(), OmitEmpty: true}, // origin module name (e.g. "supply_manager")
+		{Name: "source_module", Type: model.Text(), OmitEmpty: true, Row: model.RowDetail}, // origin module name (e.g. "supply_manager")
 		{Name: "source_id", Type: model.Text(), OmitEmpty: true},     // origin entity id (e.g. "item-123")
 		{Name: "created_by", Type: model.Text(), OmitEmpty: true},    // user id who raised a manual alert, or "" for system
 		{Name: "created_at", Type: model.Int()},
@@ -89,8 +99,10 @@ var AlertRecordModel = model.Definition{
 	},
 }
 
-// AlertDeliveryModel is one attempt to deliver one alert to one person through one channel: what was sent and what failed.
-// An empty channel with an error is "nobody to tell" or "no channel on the rule". Append-only.
+// AlertDeliveryModel es un intento de entregar un aviso a una persona a través de un canal: qué se envió y qué falló.
+// Un canal vacío con un error es "nadie a quien avisar" o "ningún canal en la regla". Solo adición.
+//
+//	Ejemplo: `entrega := model.NewAlertDelivery(AlertDeliveryModel)`
 var AlertDeliveryModel = model.Definition{
 	Name: "alert_delivery",
 	Fields: model.Fields{
@@ -98,8 +110,8 @@ var AlertDeliveryModel = model.Definition{
 		{Name: "tenant_id", Type: model.Text(), NotNull: true},
 		{Name: "alert_id", Type: model.Text(), Ref: &AlertRecordModel, DB: &model.FieldDB{RefColumn: "id"}, NotNull: true},
 		{Name: "recipient_id", Type: model.Text(), OmitEmpty: true},
-		{Name: "recipient_name", Type: model.Text(), OmitEmpty: true},
-		{Name: "channel", Type: model.Text(), OmitEmpty: true},
+		{Name: "recipient_name", Type: model.Text(), OmitEmpty: true, Row: model.RowTitle},
+		{Name: "channel", Type: model.Text(), OmitEmpty: true, Row: model.RowDetail},
 		{Name: "ok", Type: model.Bool()},
 		{Name: "failure", Type: model.Text(), OmitEmpty: true},
 		{Name: "created_at", Type: model.Int()},
@@ -107,7 +119,9 @@ var AlertDeliveryModel = model.Definition{
 	},
 }
 
-// RaiseManualAlertArgsModel is used to raise a manual alert by a user (D11).
+// RaiseManualAlertArgsModel se utiliza para emitir un aviso manual por un usuario (D11).
+//
+//	Ejemplo: `args := model.NewRaiseManualAlertArgs(RaiseManualAlertArgsModel)`
 var RaiseManualAlertArgsModel = model.Definition{
 	Name: "raise_manual_alert_args",
 	Fields: model.Fields{
@@ -120,7 +134,9 @@ var RaiseManualAlertArgsModel = model.Definition{
 	},
 }
 
-// MarkAlertSeenArgsModel marks all deliveries of an alert seen by a recipient (D16).
+// MarkAlertSeenArgsModel marca todas las entregas de un aviso como vistas por un destinatario (D16).
+//
+//	Ejemplo: `args := model.NewMarkAlertSeenArgs(MarkAlertSeenArgsModel)`
 var MarkAlertSeenArgsModel = model.Definition{
 	Name: "mark_alert_seen_args",
 	Fields: model.Fields{
@@ -130,7 +146,9 @@ var MarkAlertSeenArgsModel = model.Definition{
 	},
 }
 
-// UnseenCountArgsModel counts unseen alerts for a recipient in a module or across all modules (D18).
+// UnseenCountArgsModel cuenta los avisos no vistos para un destinatario en un módulo o en todos los módulos (D18).
+//
+//	Ejemplo: `args := model.NewUnseenCountArgs(UnseenCountArgsModel)`
 var UnseenCountArgsModel = model.Definition{
 	Name: "unseen_count_args",
 	Fields: model.Fields{
@@ -140,7 +158,9 @@ var UnseenCountArgsModel = model.Definition{
 	},
 }
 
-// UnseenCountResultModel returns the count of unseen alerts.
+// UnseenCountResultModel devuelve el número de avisos no vistos.
+//
+//	Ejemplo: `resultado := model.NewUnseenCountResult(UnseenCountResultModel)`
 var UnseenCountResultModel = model.Definition{
 	Name: "unseen_count_result",
 	Fields: model.Fields{
@@ -148,8 +168,11 @@ var UnseenCountResultModel = model.Definition{
 	},
 }
 
-// Arguments of the operations. Each has tenant_id first.
+// Argumentos de las operaciones. Cada uno tiene tenant_id primero.
 
+// ListChannelsArgsModel contiene los argumentos para listar canales.
+//
+//	Ejemplo: `args := model.NewListChannelsArgs(ListChannelsArgsModel)`
 var ListChannelsArgsModel = model.Definition{
 	Name: "list_channels_args",
 	Fields: model.Fields{
@@ -157,6 +180,9 @@ var ListChannelsArgsModel = model.Definition{
 	},
 }
 
+// ListSettingsArgsModel contiene los argumentos para listar ajustes de canal.
+//
+//	Ejemplo: `args := model.NewListSettingsArgs(ListSettingsArgsModel)`
 var ListSettingsArgsModel = model.Definition{
 	Name: "list_settings_args",
 	Fields: model.Fields{
@@ -165,6 +191,9 @@ var ListSettingsArgsModel = model.Definition{
 	},
 }
 
+// ListRulesArgsModel contiene los argumentos para listar reglas.
+//
+//	Ejemplo: `args := model.NewListRulesArgs(ListRulesArgsModel)`
 var ListRulesArgsModel = model.Definition{
 	Name: "list_rules_args",
 	Fields: model.Fields{
@@ -172,6 +201,9 @@ var ListRulesArgsModel = model.Definition{
 	},
 }
 
+// ListAssignmentsArgsModel contiene los argumentos para listar asignaciones.
+//
+//	Ejemplo: `args := model.NewListAssignmentsArgs(ListAssignmentsArgsModel)`
 var ListAssignmentsArgsModel = model.Definition{
 	Name: "list_assignments_args",
 	Fields: model.Fields{
@@ -180,6 +212,9 @@ var ListAssignmentsArgsModel = model.Definition{
 	},
 }
 
+// ListAlertsArgsModel contiene los argumentos para listar avisos.
+//
+//	Ejemplo: `args := model.NewListAlertsArgs(ListAlertsArgsModel)`
 var ListAlertsArgsModel = model.Definition{
 	Name: "list_alerts_args",
 	Fields: model.Fields{
@@ -190,6 +225,9 @@ var ListAlertsArgsModel = model.Definition{
 	},
 }
 
+// ListDeliveriesArgsModel contiene los argumentos para listar entregas.
+//
+//	Ejemplo: `args := model.NewListDeliveriesArgs(ListDeliveriesArgsModel)`
 var ListDeliveriesArgsModel = model.Definition{
 	Name: "list_deliveries_args",
 	Fields: model.Fields{
@@ -200,7 +238,9 @@ var ListDeliveriesArgsModel = model.Definition{
 	},
 }
 
-// TenantArgsModel is the argument of the operations that need only the tenant: summary, health, reload.
+// TenantArgsModel es el argumento de las operaciones que necesitan solo el inquilino: summary, health, reload.
+//
+//	Ejemplo: `args := model.NewTenantArgs(TenantArgsModel)`
 var TenantArgsModel = model.Definition{
 	Name: "tenant_args",
 	Fields: model.Fields{
@@ -208,7 +248,9 @@ var TenantArgsModel = model.Definition{
 	},
 }
 
-// IdArgsModel is the argument of the operations that name one record: resolve_alert.
+// IdArgsModel es el argumento de las operaciones que nombran un registro: resolve_alert.
+//
+//	Ejemplo: `args := model.NewIdArgs(IdArgsModel)`
 var IdArgsModel = model.Definition{
 	Name: "id_args",
 	Fields: model.Fields{
@@ -217,10 +259,12 @@ var IdArgsModel = model.Definition{
 	},
 }
 
-// Results that are not a table.
+// Resultados que no son una tabla.
 
-// ScopeSummaryModel is one row of summary: the open alerts of one scope counted by level. It carries no text on purpose:
-// it is what the administrator sees ("pharmacy: 3 problems"), the detail belongs to whoever is in charge of the scope.
+// ScopeSummaryModel es una fila de resumen: los avisos abiertos de un área contados por nivel. No lleva texto a propósito:
+// es lo que ve el administrador ("farmacia: 3 problemas"), el detalle pertenece a quien esté a cargo del área.
+//
+//	Ejemplo: `resumen := model.NewScopeSummary(ScopeSummaryModel)`
 var ScopeSummaryModel = model.Definition{
 	Name: "scope_summary",
 	Fields: model.Fields{
@@ -231,7 +275,9 @@ var ScopeSummaryModel = model.Definition{
 	},
 }
 
-// HealthModel is the answer of health: why the automations may not reach anyone, shown instead of failing silently.
+// HealthModel es la respuesta de salud: por qué las automatizaciones pueden no llegar a nadie, mostrado en lugar de fallar silenciosamente.
+//
+//	Ejemplo: `salud := model.NewHealth(HealthModel)`
 var HealthModel = model.Definition{
 	Name: "health",
 	Fields: model.Fields{

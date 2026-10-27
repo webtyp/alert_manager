@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	alertmanager "github.com/veltylabs/alert_manager"
+	"webtyp.com/model"
 )
 
 func TestChannel_NameIsUniquePerTenant(t *testing.T) {
@@ -132,5 +133,32 @@ func TestLists_AreScopedToTheTenant(t *testing.T) {
 	mine, err := r.m.ListChannels(alertmanager.ListChannelsArgs{TenantId: testTenant})
 	if err != nil || len(mine) != 1 || mine[0].Name != "mail" {
 		t.Errorf("a tenant sees only its channels, got %+v %v", mine, err)
+	}
+}
+
+func TestRowsDeclaredOnFields(t *testing.T) {
+	c := alertmanager.AlertChannel{Id: "1", Name: "Email", Kind: "smtp"}
+	if row := model.RowOf(&c); row.Title != "Email" || row.Detail != "smtp" {
+		t.Errorf("channel row: %v", row)
+	}
+	s := alertmanager.AlertChannelSetting{Id: "2", Key: "host", Value: "localhost"}
+	if row := model.RowOf(&s); row.Title != "host" || row.Detail != "localhost" {
+		t.Errorf("setting row: %v", row)
+	}
+	rl := alertmanager.AlertRule{Id: "3", Code: "err", ChannelName: "Email"}
+	if row := model.RowOf(&rl); row.Title != "err" || row.Detail != "Email" {
+		t.Errorf("rule row: %v", row)
+	}
+	a := alertmanager.AlertAssignment{Id: "4", Name: "John", Scope: "sys"}
+	if row := model.RowOf(&a); row.Title != "John" || row.Detail != "sys" {
+		t.Errorf("assignment row: %v", row)
+	}
+	rec := alertmanager.AlertRecord{Id: "5", Subject: "Oops", Scope: "sys", SourceModule: "auth"}
+	if row := model.RowOf(&rec); row.Title != "Oops" || row.Detail != "sys · auth" {
+		t.Errorf("record row: %v", row)
+	}
+	d := alertmanager.AlertDelivery{Id: "6", RecipientName: "John", Channel: "Email"}
+	if row := model.RowOf(&d); row.Title != "John" || row.Detail != "Email" {
+		t.Errorf("delivery row: %v", row)
 	}
 }

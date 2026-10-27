@@ -5,7 +5,7 @@ import (
 	"webtyp.com/router"
 )
 
-// Operation names, as the transport and the view see them: "<ModelName>.<name>".
+// Nombres de operación, como los ven el transporte y la vista: "<ModelName>.<name>".
 const (
 	OpListChannels  = "list_channels"
 	OpUpsertChannel = "upsert_channel"
@@ -39,8 +39,8 @@ const (
 	OpUnseenCount      = "unseen_count"
 )
 
-// Resources of the RBAC. One per table, so that a role can be granted exactly one. The two last are not tables:
-// resSummary is the administrator's counts without text, resHealth the state of the automations.
+// Recursos de RBAC. Uno por tabla, de modo que a un rol se le pueda otorgar exactamente uno. Los dos últimos no son tablas:
+// resSummary es el recuento del administrador sin texto, resHealth el estado de las automatizaciones.
 const (
 	resChannel    = "alert_channel"
 	resSetting    = "alert_channel_setting"
@@ -52,9 +52,11 @@ const (
 	resHealth     = "alert_health"
 )
 
-// MountOperations registers every operation with the RBAC resource and action it needs and the type of its arguments.
-// The detail of the alerts (alert_record) and the summary (alert_summary) are different resources on purpose: whoever is in
-// charge of an area reads the first, the administrator only the second.
+// MountOperations registra cada operación con el recurso RBAC y la acción que necesita y el tipo de sus argumentos.
+// El detalle de los avisos (alert_record) y el resumen (alert_summary) son recursos diferentes a propósito: quien está a
+// cargo de un área lee el primero, el administrador solo el segundo.
+//
+//	Ejemplo: `modulo.MountOperations(registro)`
 func (m *Module) MountOperations(reg router.OperationRegistry) {
 	reg.Operation(OpListChannels, m.opListChannels).Requires(resChannel, model.Read).Accepts(&ListChannelsArgs{})
 	reg.Operation(OpUpsertChannel, m.opUpsertChannel).Requires(resChannel, model.Create|model.Update).Accepts(&UpsertChannelArgs{})
@@ -90,7 +92,7 @@ func (m *Module) MountOperations(reg router.OperationRegistry) {
 
 var _ router.OperationModule = (*Module)(nil)
 
-// answer encodes v, or answers the failure.
+// answer codifica v, o responde con el fallo.
 func answer(ctx router.Context, v model.Encodable, err error) {
 	if err != nil {
 		writeError(ctx, err)
@@ -198,7 +200,7 @@ func (m *Module) opUnseenCount(ctx router.Context) {
 	answer(ctx, &res, err)
 }
 
-// opReload reloads the channels and answers the health that results, so that the caller sees at once what is still wrong.
+// opReload recarga los canales y responde con la salud que resulta, para que el invocador vea al instante qué sigue mal.
 func (m *Module) opReload(ctx router.Context) {
 	var args TenantArgs
 	if err := ctx.Decode(&args); err != nil {
