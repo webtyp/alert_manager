@@ -3,8 +3,10 @@ PLAN: "feat: migrate ui to view.Screen and drop layout dependency"
 TAG: v0.1.16
 EXECUTOR: jules
 REVIEWER: none
-STATUS: complete
+STATUS: review
 SESSION: 9018330869496391184
+PR: https://github.com/veltylabs/alert_manager/pull/2
+REVIEWED_COMMIT: af0dbd9666567ba31ccc360e42b8a0360240c8f6
 ---
 
 > Read AGENTS.md at the repo root before any change.
