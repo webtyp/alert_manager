@@ -2,6 +2,8 @@
 PLAN: "feat!: list rows declared on the model fields (Row/Options); Item() removed"
 EXECUTOR: jules
 REVIEWER: none
+STATUS: running
+SESSION: 9223230833905428394
 ---
 
 > Read AGENTS.md at the repo root before any change.
