@@ -6,11 +6,13 @@ import (
 	"github.com/veltylabs/alert_manager/ui"
 	"webtyp.com/router"
 	"webtyp.com/router/loopback"
+	"webtyp.com/view"
 )
 
 func TestUIScreens_Valid(t *testing.T) {
 	r := newRig(t, nil)
 	var caller router.Caller = loopback.WithTenant(testTenant, r.m)
+	caller = view.NewRecords().Caller(caller)
 
 	screens := ui.Screens(caller)
 

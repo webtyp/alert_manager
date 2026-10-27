@@ -17,7 +17,11 @@ const (
 	descDeliveries  lang.Text = "Audit log of dispatched notifications and delivery statuses."
 )
 
-// Screens declara las pantallas que este modulo ofrece al menu de la app.
+// Screens declara las pantallas que este módulo ofrece al menú de la app.
+//
+//	func main() {
+//	    app.RegisterScreens(ui.Screens(caller)...)
+//	}
 func Screens(caller router.Caller) []view.Screen {
 	return []view.Screen{{
 		ID:    ID,

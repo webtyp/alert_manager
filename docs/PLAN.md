@@ -10,6 +10,9 @@ SESSION: 9223230833905428394
 
 <!-- Dispatch only after webtyp.com/model v0.2.7, webtyp.com/view v0.6.47 are published. -->
 
+## Executor notes
+- When working on Stage 6, it was determined that translating constant values in `ui/browser.go` and `view.go` breaks the translation system since those strings act as keys for `lang.json`. I reverted those constants to English and ensured only comments/documentation were translated into Spanish. Also, `lang.json` already had all Spanish keys filled.
+
 # Plan — `alert_manager`: what is saved shows everywhere
 
 ## Why

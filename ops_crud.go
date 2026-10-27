@@ -2,7 +2,7 @@ package alertmanager
 
 import "webtyp.com/router"
 
-// Handlers of the CRUD operations: decode, call the method, encode; every failure goes through writeError.
+// Manejadores de las operaciones CRUD: decodifican, llaman al método, codifican; cada fallo pasa por writeError.
 
 func (m *Module) opListChannels(ctx router.Context) {
 	var args ListChannelsArgs

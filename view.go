@@ -15,36 +15,10 @@ const (
 	titleDeliveries  = "Deliveries"
 )
 
-// Item projects a record as a view.Item: the label of a row and its secondary text.
-func (m *AlertChannel) Item() view.Item {
-	return view.Item{ID: m.Id, Label: m.Name, Description: m.Kind}
-}
-func (m *AlertChannelSetting) Item() view.Item {
-	return view.Item{ID: m.Id, Label: m.Key, Description: m.Value}
-}
-func (m *AlertRule) Item() view.Item {
-	return view.Item{ID: m.Id, Label: m.Code, Description: m.ChannelName}
-}
-func (m *AlertAssignment) Item() view.Item {
-	return view.Item{ID: m.Id, Label: m.Name, Description: m.Scope}
-}
-func (m *AlertRecord) Item() view.Item {
-	desc := m.Scope
-	if m.SourceModule != "" {
-		if desc != "" {
-			desc += " — " + m.SourceModule
-		} else {
-			desc = m.SourceModule
-		}
-	}
-	return view.Item{ID: m.Id, Label: m.Subject, Description: desc}
-}
-func (m *AlertDelivery) Item() view.Item {
-	return view.Item{ID: m.Id, Label: m.RecipientName, Description: m.Channel}
-}
-
-// NewChannelView builds the Presenter of the channels: the engine a renderer (crudview or any other) wraps. The app picks
-// the renderer; this module imports only view, model and router.
+// NewChannelView construye el Presenter de los canales: el motor que envuelve un renderizador (crudview o cualquier otro). La app elige
+// el renderizador; este módulo solo importa view, model y router.
+//
+//	Ejemplo: `vista := alertmanager.NewChannelView(caller)`
 func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListChannels, Save: OpUpsertChannel, Update: OpUpdateChannel, Delete: OpDeleteChannel},
@@ -53,7 +27,9 @@ func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 	return view.New(b, &AlertChannel{}, allOpts...)
 }
 
-// NewSettingView builds the Presenter of the channel settings.
+// NewSettingView construye el Presenter de las configuraciones de canal.
+//
+//	Ejemplo: `vista := alertmanager.NewSettingView(caller)`
 func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListSettings, Save: OpUpsertSetting, Update: OpUpdateSetting, Delete: OpDeleteSetting},
@@ -62,7 +38,9 @@ func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 	return view.New(b, &AlertChannelSetting{}, allOpts...)
 }
 
-// NewRuleView builds the Presenter of the rules.
+// NewRuleView construye el Presenter de las reglas.
+//
+//	Ejemplo: `vista := alertmanager.NewRuleView(caller)`
 func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListRules, Save: OpUpsertRule, Update: OpUpdateRule, Delete: OpDeleteRule},
@@ -71,7 +49,9 @@ func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 	return view.New(b, &AlertRule{}, allOpts...)
 }
 
-// NewAssignmentView builds the Presenter of the people to notify.
+// NewAssignmentView construye el Presenter de los responsables a notificar.
+//
+//	Ejemplo: `vista := alertmanager.NewAssignmentView(caller)`
 func NewAssignmentView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListAssignments, Save: OpUpsertAssignment, Update: OpUpdateAssignment, Delete: OpDeleteAssignment},
@@ -80,7 +60,9 @@ func NewAssignmentView(caller router.Caller, opts ...view.Option) view.Presenter
 	return view.New(b, &AlertAssignment{}, allOpts...)
 }
 
-// NewAlertView builds the read-only Presenter of the inbox. Resolving an alert is the operation resolve_alert.
+// NewAlertView construye el Presenter de solo lectura de la bandeja. Resolver un aviso es la operación resolve_alert.
+//
+//	Ejemplo: `vista := alertmanager.NewAlertView(caller)`
 func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{
@@ -97,7 +79,9 @@ func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 	return view.New(b, &AlertRecord{}, allOpts...)
 }
 
-// NewDeliveryView builds the read-only Presenter of the delivery log.
+// NewDeliveryView construye el Presenter de solo lectura del registro de envíos.
+//
+//	Ejemplo: `vista := alertmanager.NewDeliveryView(caller)`
 func NewDeliveryView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, List: OpListDeliveries},
