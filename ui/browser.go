@@ -2,66 +2,71 @@ package ui
 
 import (
 	alertmanager "github.com/veltylabs/alert_manager"
-	"webtyp.com/layout/crudview"
-	"webtyp.com/layout/platformd"
-	"webtyp.com/model"
+	"webtyp.com/lang"
 	"webtyp.com/router"
+	"webtyp.com/view"
 )
 
-// Browser builds the screen of the module for the app's modules/browser.go: the group "Avisos" with its six children.
-// Alertas and Envios are read-only; the other four are edited.
-func Browser(caller router.Caller, ids model.IDGenerator, tenantID string) (platformd.UIModule, error) {
-	alertsView, err := crudview.New(crudview.Config{ParentID: ID + ".alerts", Presenter: alertmanager.NewAlertView(caller), IDs: ids})
-	if err != nil {
-		return nil, err
-	}
-	channelsView, err := crudview.New(crudview.Config{
-		ParentID:  ID + ".channels",
-		Presenter: alertmanager.NewChannelView(caller),
-		IDs:       ids,
-		NewRecord: func() model.Model { return &alertmanager.AlertChannel{TenantId: tenantID, Enabled: true} },
-	})
-	if err != nil {
-		return nil, err
-	}
-	settingsView, err := crudview.New(crudview.Config{
-		ParentID:  ID + ".settings",
-		Presenter: alertmanager.NewSettingView(caller),
-		IDs:       ids,
-		NewRecord: func() model.Model { return &alertmanager.AlertChannelSetting{TenantId: tenantID} },
-	})
-	if err != nil {
-		return nil, err
-	}
-	rulesView, err := crudview.New(crudview.Config{
-		ParentID:  ID + ".rules",
-		Presenter: alertmanager.NewRuleView(caller),
-		IDs:       ids,
-		NewRecord: func() model.Model { return &alertmanager.AlertRule{TenantId: tenantID, Enabled: true} },
-	})
-	if err != nil {
-		return nil, err
-	}
-	assignmentsView, err := crudview.New(crudview.Config{
-		ParentID:  ID + ".assignments",
-		Presenter: alertmanager.NewAssignmentView(caller),
-		IDs:       ids,
-		NewRecord: func() model.Model { return &alertmanager.AlertAssignment{TenantId: tenantID, IsActive: true} },
-	})
-	if err != nil {
-		return nil, err
-	}
-	deliveriesView, err := crudview.New(crudview.Config{ParentID: ID + ".deliveries", Presenter: alertmanager.NewDeliveryView(caller), IDs: ids})
-	if err != nil {
-		return nil, err
-	}
+const (
+	descAlertsGroup lang.Text = "Alert system: inbox, notification channels, routing rules and deliveries."
+	descAlerts      lang.Text = "Inbox of generated system alerts and notifications."
+	descChannels    lang.Text = "Configured notification channels (e.g., email, SMS, push, webhook)."
+	descSettings    lang.Text = "Specific configuration values and credentials for each channel."
+	descRules       lang.Text = "Rules that trigger notifications based on system events."
+	descAssignments lang.Text = "Recipients and staff members assigned to receive alerts."
+	descDeliveries  lang.Text = "Audit log of dispatched notifications and delivery statuses."
+)
 
-	return platformd.NewGroupUIModule(ID, Label, IconAlert, []platformd.UIModule{
-		platformd.NewUIModule(ID+".alerts", "Alertas", IconAlerts, alertsView),
-		platformd.NewUIModule(ID+".channels", "Canales", IconChannels, channelsView),
-		platformd.NewUIModule(ID+".settings", "Ajustes de canal", IconSettings, settingsView),
-		platformd.NewUIModule(ID+".rules", "Reglas", IconRules, rulesView),
-		platformd.NewUIModule(ID+".assignments", "Responsables", IconAssignments, assignmentsView),
-		platformd.NewUIModule(ID+".deliveries", "Envíos", IconDeliveries, deliveriesView),
-	}), nil
+// Screens declara las pantallas que este modulo ofrece al menu de la app.
+func Screens(caller router.Caller) []view.Screen {
+	return []view.Screen{{
+		ID:    ID,
+		Label: Label,
+		Icon:  string(IconAlert),
+		Help:  descAlertsGroup,
+		Children: []view.Screen{
+			{
+				ID:         ID + ".alerts",
+				Label:      "Alertas",
+				Icon:       string(IconAlerts),
+				Permission: "alert_record",
+				Presenter:  alertmanager.NewAlertView(caller, view.WithDescription(descAlerts)),
+			},
+			{
+				ID:         ID + ".channels",
+				Label:      "Canales",
+				Icon:       string(IconChannels),
+				Permission: "alert_channel",
+				Presenter:  alertmanager.NewChannelView(caller, view.WithDescription(descChannels)),
+			},
+			{
+				ID:         ID + ".settings",
+				Label:      "Ajustes de canal",
+				Icon:       string(IconSettings),
+				Permission: "alert_channel_setting",
+				Presenter:  alertmanager.NewSettingView(caller, view.WithDescription(descSettings)),
+			},
+			{
+				ID:         ID + ".rules",
+				Label:      "Reglas",
+				Icon:       string(IconRules),
+				Permission: "alert_rule",
+				Presenter:  alertmanager.NewRuleView(caller, view.WithDescription(descRules)),
+			},
+			{
+				ID:         ID + ".assignments",
+				Label:      "Responsables",
+				Icon:       string(IconAssignments),
+				Permission: "alert_assignment",
+				Presenter:  alertmanager.NewAssignmentView(caller, view.WithDescription(descAssignments)),
+			},
+			{
+				ID:         ID + ".deliveries",
+				Label:      "Envíos",
+				Icon:       string(IconDeliveries),
+				Permission: "alert_delivery",
+				Presenter:  alertmanager.NewDeliveryView(caller, view.WithDescription(descDeliveries)),
+			},
+		},
+	}}
 }
