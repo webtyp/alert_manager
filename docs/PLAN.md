@@ -2,8 +2,10 @@
 PLAN: "feat!: list rows declared on the model fields (Row/Options); Item() removed"
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 9223230833905428394
+PR: https://github.com/veltylabs/alert_manager/pull/3
+REVIEWED_COMMIT: 0bf6eaaac07b7eeb8ab323b26fe5a1dddffcd6a2
 ---
 
 > Read AGENTS.md at the repo root before any change.
