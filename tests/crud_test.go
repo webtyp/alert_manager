@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	alertmanager "github.com/veltylabs/alert_manager"
-	"webtyp.com/model"
 )
 
 func TestChannel_NameIsUniquePerTenant(t *testing.T) {
@@ -136,29 +135,29 @@ func TestLists_AreScopedToTheTenant(t *testing.T) {
 	}
 }
 
-func TestRowsDeclaredOnFields(t *testing.T) {
+func TestItemsDeclaredOnFields(t *testing.T) {
 	c := alertmanager.AlertChannel{Id: "1", Name: "Email", Kind: "smtp"}
-	if row := model.RowOf(&c); row.Title != "Email" || row.Detail != "smtp" {
+	if row := c.Item(); row.Label != "Email" || row.Description != "smtp" {
 		t.Errorf("channel row: %v", row)
 	}
 	s := alertmanager.AlertChannelSetting{Id: "2", Key: "host", Value: "localhost"}
-	if row := model.RowOf(&s); row.Title != "host" || row.Detail != "localhost" {
+	if row := s.Item(); row.Label != "host" || row.Description != "localhost" {
 		t.Errorf("setting row: %v", row)
 	}
 	rl := alertmanager.AlertRule{Id: "3", Code: "err", ChannelName: "Email"}
-	if row := model.RowOf(&rl); row.Title != "err" || row.Detail != "Email" {
+	if row := rl.Item(); row.Label != "err" || row.Description != "Email" {
 		t.Errorf("rule row: %v", row)
 	}
 	a := alertmanager.AlertAssignment{Id: "4", Name: "John", Scope: "sys"}
-	if row := model.RowOf(&a); row.Title != "John" || row.Detail != "sys" {
+	if row := a.Item(); row.Label != "John" || row.Description != "sys" {
 		t.Errorf("assignment row: %v", row)
 	}
 	rec := alertmanager.AlertRecord{Id: "5", Subject: "Oops", Scope: "sys", SourceModule: "auth"}
-	if row := model.RowOf(&rec); row.Title != "Oops" || row.Detail != "sys · auth" {
+	if row := rec.Item(); row.Label != "Oops" || row.Description != "sys · auth" {
 		t.Errorf("record row: %v", row)
 	}
 	d := alertmanager.AlertDelivery{Id: "6", RecipientName: "John", Channel: "Email"}
-	if row := model.RowOf(&d); row.Title != "John" || row.Detail != "Email" {
+	if row := d.Item(); row.Label != "John" || row.Description != "Email" {
 		t.Errorf("delivery row: %v", row)
 	}
 }

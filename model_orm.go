@@ -55,6 +55,10 @@ func (m *AlertChannel) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (m *AlertChannel) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Name, Description: m.Kind}
+}
+
 var AlertChannel_ = struct {
 	Id string
 	TenantId string
@@ -137,6 +141,10 @@ func (s *AlertChannelSettingList) DecodeFields(_ model.FieldReader) {}
 
 func (m *AlertChannelSetting) Validate(action byte) error {
 	return model.ValidateFields(action, m)
+}
+
+func (m *AlertChannelSetting) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Key, Description: m.Value}
 }
 
 var AlertChannelSetting_ = struct {
@@ -228,6 +236,10 @@ func (m *AlertRule) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (m *AlertRule) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Code, Description: m.ChannelName}
+}
+
 var AlertRule_ = struct {
 	Id string
 	TenantId string
@@ -316,6 +328,10 @@ func (s *AlertAssignmentList) DecodeFields(_ model.FieldReader) {}
 
 func (m *AlertAssignment) Validate(action byte) error {
 	return model.ValidateFields(action, m)
+}
+
+func (m *AlertAssignment) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Name, Description: m.Scope}
 }
 
 var AlertAssignment_ = struct {
@@ -423,6 +439,10 @@ func (m *AlertRecord) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (m *AlertRecord) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.Subject, Description: model.JoinItem(m.Scope, m.SourceModule)}
+}
+
 var AlertRecord_ = struct {
 	Id string
 	TenantId string
@@ -526,6 +546,10 @@ func (s *AlertDeliveryList) DecodeFields(_ model.FieldReader) {}
 
 func (m *AlertDelivery) Validate(action byte) error {
 	return model.ValidateFields(action, m)
+}
+
+func (m *AlertDelivery) Item() model.Item {
+	return model.Item{ID: m.Id, Label: m.RecipientName, Description: m.Channel}
 }
 
 var AlertDelivery_ = struct {
