@@ -19,7 +19,6 @@ func writeStrings(w model.FieldWriter, name string, values []string) {
 	for _, v := range values {
 		arr.String(v)
 	}
-	arr.Close()
 }
 
 func readStrings(r model.FieldReader, name string) []string {
@@ -46,7 +45,6 @@ func (a *UpsertChannelArgs) EncodeFields(w model.FieldWriter) {
 	for i := range a.Records {
 		arr.Object(&a.Records[i])
 	}
-	arr.Close()
 }
 func (a *UpsertChannelArgs) DecodeFields(r model.FieldReader) {
 	if arr, ok := r.Array("records"); ok {
@@ -91,7 +89,6 @@ func (a *UpsertSettingArgs) EncodeFields(w model.FieldWriter) {
 	for i := range a.Records {
 		arr.Object(&a.Records[i])
 	}
-	arr.Close()
 }
 func (a *UpsertSettingArgs) DecodeFields(r model.FieldReader) {
 	if arr, ok := r.Array("records"); ok {
@@ -136,7 +133,6 @@ func (a *UpsertRuleArgs) EncodeFields(w model.FieldWriter) {
 	for i := range a.Records {
 		arr.Object(&a.Records[i])
 	}
-	arr.Close()
 }
 func (a *UpsertRuleArgs) DecodeFields(r model.FieldReader) {
 	if arr, ok := r.Array("records"); ok {
@@ -181,7 +177,6 @@ func (a *UpsertAssignmentArgs) EncodeFields(w model.FieldWriter) {
 	for i := range a.Records {
 		arr.Object(&a.Records[i])
 	}
-	arr.Close()
 }
 func (a *UpsertAssignmentArgs) DecodeFields(r model.FieldReader) {
 	if arr, ok := r.Array("records"); ok {
