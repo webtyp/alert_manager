@@ -43,7 +43,7 @@ func (m *Module) CreateChannel(r AlertChannel) (AlertChannel, error) {
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionCreate); err != nil {
-		return AlertChannel{}, ValidationError{Err: err}
+		return AlertChannel{}, err
 	}
 	if err := m.checkChannel(m.db, &r, nil); err != nil {
 		return AlertChannel{}, err
@@ -62,7 +62,7 @@ func (m *Module) UpdateChannel(r AlertChannel) (AlertChannel, error) {
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionUpdate); err != nil {
-		return AlertChannel{}, ValidationError{Err: err}
+		return AlertChannel{}, err
 	}
 	if err := m.checkChannel(m.db, &r, &existing); err != nil {
 		return AlertChannel{}, err
@@ -78,7 +78,7 @@ func (m *Module) UpsertChannel(r AlertChannel) (AlertChannel, error) {
 	if r.Id == "" {
 		return m.CreateChannel(r)
 	}
-	if _, err := getChannel(m.db, r.TenantId, r.Id); err == ErrChannelNotFound {
+	if _, err := getChannel(m.db, r.TenantId, r.Id); model.KindOf(err) == model.ErrorNotFound {
 		return m.CreateChannel(r)
 	} else if err != nil {
 		return AlertChannel{}, err
@@ -87,7 +87,7 @@ func (m *Module) UpsertChannel(r AlertChannel) (AlertChannel, error) {
 }
 
 // PatchChannels applies to the channels named by ids only the fields named by fields, taking the values from rec: the shape of the
-// view's "update" operation. A field this module does not know is a ValidationError.
+// view's "update" operation. A field this module does not know is an error.
 func (m *Module) PatchChannels(ids, fields []string, rec AlertChannel) error {
 	for _, id := range ids {
 		current, err := m.channelByID(id)
@@ -103,7 +103,7 @@ func (m *Module) PatchChannels(ids, fields []string, rec AlertChannel) error {
 			case "enabled":
 				current.Enabled = rec.Enabled
 			default:
-				return ValidationError{Err: ErrUnknownField}
+				return ErrUnknownField
 			}
 		}
 		if _, err := m.UpdateChannel(current); err != nil {
@@ -163,7 +163,7 @@ func (m *Module) CreateSetting(r AlertChannelSetting) (AlertChannelSetting, erro
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionCreate); err != nil {
-		return AlertChannelSetting{}, ValidationError{Err: err}
+		return AlertChannelSetting{}, err
 	}
 	if err := m.checkSetting(m.db, &r, nil); err != nil {
 		return AlertChannelSetting{}, err
@@ -182,7 +182,7 @@ func (m *Module) UpdateSetting(r AlertChannelSetting) (AlertChannelSetting, erro
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionUpdate); err != nil {
-		return AlertChannelSetting{}, ValidationError{Err: err}
+		return AlertChannelSetting{}, err
 	}
 	if err := m.checkSetting(m.db, &r, &existing); err != nil {
 		return AlertChannelSetting{}, err
@@ -198,7 +198,7 @@ func (m *Module) UpsertSetting(r AlertChannelSetting) (AlertChannelSetting, erro
 	if r.Id == "" {
 		return m.CreateSetting(r)
 	}
-	if _, err := getSetting(m.db, r.TenantId, r.Id); err == ErrSettingNotFound {
+	if _, err := getSetting(m.db, r.TenantId, r.Id); model.KindOf(err) == model.ErrorNotFound {
 		return m.CreateSetting(r)
 	} else if err != nil {
 		return AlertChannelSetting{}, err
@@ -207,7 +207,7 @@ func (m *Module) UpsertSetting(r AlertChannelSetting) (AlertChannelSetting, erro
 }
 
 // PatchSettings applies to the settings named by ids only the fields named by fields, taking the values from rec: the shape of the
-// view's "update" operation. A field this module does not know is a ValidationError.
+// view's "update" operation. A field this module does not know is an error.
 func (m *Module) PatchSettings(ids, fields []string, rec AlertChannelSetting) error {
 	for _, id := range ids {
 		current, err := m.settingByID(id)
@@ -223,7 +223,7 @@ func (m *Module) PatchSettings(ids, fields []string, rec AlertChannelSetting) er
 			case "is_secret":
 				current.IsSecret = rec.IsSecret
 			default:
-				return ValidationError{Err: ErrUnknownField}
+				return ErrUnknownField
 			}
 		}
 		if _, err := m.UpdateSetting(current); err != nil {
@@ -283,7 +283,7 @@ func (m *Module) CreateRule(r AlertRule) (AlertRule, error) {
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionCreate); err != nil {
-		return AlertRule{}, ValidationError{Err: err}
+		return AlertRule{}, err
 	}
 	if err := m.checkRule(m.db, &r, nil); err != nil {
 		return AlertRule{}, err
@@ -302,7 +302,7 @@ func (m *Module) UpdateRule(r AlertRule) (AlertRule, error) {
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionUpdate); err != nil {
-		return AlertRule{}, ValidationError{Err: err}
+		return AlertRule{}, err
 	}
 	if err := m.checkRule(m.db, &r, &existing); err != nil {
 		return AlertRule{}, err
@@ -318,7 +318,7 @@ func (m *Module) UpsertRule(r AlertRule) (AlertRule, error) {
 	if r.Id == "" {
 		return m.CreateRule(r)
 	}
-	if _, err := getRule(m.db, r.TenantId, r.Id); err == ErrRuleNotFound {
+	if _, err := getRule(m.db, r.TenantId, r.Id); model.KindOf(err) == model.ErrorNotFound {
 		return m.CreateRule(r)
 	} else if err != nil {
 		return AlertRule{}, err
@@ -327,7 +327,7 @@ func (m *Module) UpsertRule(r AlertRule) (AlertRule, error) {
 }
 
 // PatchRules applies to the rules named by ids only the fields named by fields, taking the values from rec: the shape of the
-// view's "update" operation. A field this module does not know is a ValidationError.
+// view's "update" operation. A field this module does not know is an error.
 func (m *Module) PatchRules(ids, fields []string, rec AlertRule) error {
 	for _, id := range ids {
 		current, err := m.ruleByID(id)
@@ -343,7 +343,7 @@ func (m *Module) PatchRules(ids, fields []string, rec AlertRule) error {
 			case "enabled":
 				current.Enabled = rec.Enabled
 			default:
-				return ValidationError{Err: ErrUnknownField}
+				return ErrUnknownField
 			}
 		}
 		if _, err := m.UpdateRule(current); err != nil {
@@ -403,7 +403,7 @@ func (m *Module) CreateAssignment(r AlertAssignment) (AlertAssignment, error) {
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionCreate); err != nil {
-		return AlertAssignment{}, ValidationError{Err: err}
+		return AlertAssignment{}, err
 	}
 	if err := m.checkAssignment(m.db, &r, nil); err != nil {
 		return AlertAssignment{}, err
@@ -422,7 +422,7 @@ func (m *Module) UpdateAssignment(r AlertAssignment) (AlertAssignment, error) {
 	}
 	r.UpdatedAt = int64(time.NowUnix())
 	if err := r.Validate(model.ActionUpdate); err != nil {
-		return AlertAssignment{}, ValidationError{Err: err}
+		return AlertAssignment{}, err
 	}
 	if err := m.checkAssignment(m.db, &r, &existing); err != nil {
 		return AlertAssignment{}, err
@@ -438,7 +438,7 @@ func (m *Module) UpsertAssignment(r AlertAssignment) (AlertAssignment, error) {
 	if r.Id == "" {
 		return m.CreateAssignment(r)
 	}
-	if _, err := getAssignment(m.db, r.TenantId, r.Id); err == ErrAssignmentNotFound {
+	if _, err := getAssignment(m.db, r.TenantId, r.Id); model.KindOf(err) == model.ErrorNotFound {
 		return m.CreateAssignment(r)
 	} else if err != nil {
 		return AlertAssignment{}, err
@@ -447,7 +447,7 @@ func (m *Module) UpsertAssignment(r AlertAssignment) (AlertAssignment, error) {
 }
 
 // PatchAssignments applies to the assignments named by ids only the fields named by fields, taking the values from rec: the shape of the
-// view's "update" operation. A field this module does not know is a ValidationError.
+// view's "update" operation. A field this module does not know is an error.
 func (m *Module) PatchAssignments(ids, fields []string, rec AlertAssignment) error {
 	for _, id := range ids {
 		current, err := m.assignmentByID(id)
@@ -469,7 +469,7 @@ func (m *Module) PatchAssignments(ids, fields []string, rec AlertAssignment) err
 			case "is_active":
 				current.IsActive = rec.IsActive
 			default:
-				return ValidationError{Err: ErrUnknownField}
+				return ErrUnknownField
 			}
 		}
 		if _, err := m.UpdateAssignment(current); err != nil {

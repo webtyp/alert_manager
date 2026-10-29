@@ -3,6 +3,8 @@ package alertmanager
 import (
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/rpc"
+	"webtyp.com/view"
 )
 
 // Nombres de operación, como los ven el transporte y la vista: "<ModelName>.<name>".
@@ -39,17 +41,9 @@ const (
 	OpUnseenCount      = "unseen_count"
 )
 
-// Recursos de RBAC. Uno por tabla, de modo que a un rol se le pueda otorgar exactamente uno. Los dos últimos no son tablas:
-// resSummary es el recuento del administrador sin texto, resHealth el estado de las automatizaciones.
-const (
-	resChannel    = "alert_channel"
-	resSetting    = "alert_channel_setting"
-	resRule       = "alert_rule"
-	resAssignment = "alert_assignment"
-	resRecord     = "alert_record"
-	resDelivery   = "alert_delivery"
-	resSummary    = "alert_summary"
-	resHealth     = "alert_health"
+var (
+	ResourceSummary = model.FeatureResource("alert_summary")
+	ResourceHealth  = model.FeatureResource("alert_health")
 )
 
 // MountOperations registra cada operación con el recurso RBAC y la acción que necesita y el tipo de sus argumentos.
@@ -58,36 +52,72 @@ const (
 //
 //	Ejemplo: `modulo.MountOperations(registro)`
 func (m *Module) MountOperations(reg router.OperationRegistry) {
-	reg.Operation(OpListChannels, m.opListChannels).Requires(resChannel, model.Read).Accepts(&ListChannelsArgs{})
-	reg.Operation(OpUpsertChannel, m.opUpsertChannel).Requires(resChannel, model.Create|model.Update).Accepts(&UpsertChannelArgs{})
-	reg.Operation(OpUpdateChannel, m.opUpdateChannel).Requires(resChannel, model.Update).Accepts(&UpdateChannelArgs{})
-	reg.Operation(OpDeleteChannel, m.opDeleteChannel).Requires(resChannel, model.Delete).Accepts(&DeleteIdsArgs{})
+	reg.Operation(OpListChannels, m.opListChannels).Requires(model.ResourceOf(&AlertChannelModel), model.Read).Accepts(&ListChannelsArgs{})
+	view.MountSave(reg, OpUpsertChannel, func(x *AlertChannel) error {
+		if x.TenantId == "" {
+			x.TenantId = m.tenant
+		}
+		out, err := m.UpsertChannel(*x)
+		*x = out
+		return err
+	}).Requires(model.ResourceOf(&AlertChannelModel), model.Create|model.Update)
+	reg.Operation(OpUpdateChannel, m.opUpdateChannel).Requires(model.ResourceOf(&AlertChannelModel), model.Update).Accepts(&UpdateChannelArgs{})
+	view.MountDelete(reg, OpDeleteChannel, func(ids []string) error {
+		return m.DeleteChannels(ids)
+	}).Requires(model.ResourceOf(&AlertChannelModel), model.Delete)
 
-	reg.Operation(OpListSettings, m.opListSettings).Requires(resSetting, model.Read).Accepts(&ListSettingsArgs{})
-	reg.Operation(OpUpsertSetting, m.opUpsertSetting).Requires(resSetting, model.Create|model.Update).Accepts(&UpsertSettingArgs{})
-	reg.Operation(OpUpdateSetting, m.opUpdateSetting).Requires(resSetting, model.Update).Accepts(&UpdateSettingArgs{})
-	reg.Operation(OpDeleteSetting, m.opDeleteSetting).Requires(resSetting, model.Delete).Accepts(&DeleteIdsArgs{})
+	reg.Operation(OpListSettings, m.opListSettings).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Read).Accepts(&ListSettingsArgs{})
+	view.MountSave(reg, OpUpsertSetting, func(x *AlertChannelSetting) error {
+		if x.TenantId == "" {
+			x.TenantId = m.tenant
+		}
+		out, err := m.UpsertSetting(*x)
+		*x = out
+		return err
+	}).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Create|model.Update)
+	reg.Operation(OpUpdateSetting, m.opUpdateSetting).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Update).Accepts(&UpdateSettingArgs{})
+	view.MountDelete(reg, OpDeleteSetting, func(ids []string) error {
+		return m.DeleteSettings(ids)
+	}).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Delete)
 
-	reg.Operation(OpListRules, m.opListRules).Requires(resRule, model.Read).Accepts(&ListRulesArgs{})
-	reg.Operation(OpUpsertRule, m.opUpsertRule).Requires(resRule, model.Create|model.Update).Accepts(&UpsertRuleArgs{})
-	reg.Operation(OpUpdateRule, m.opUpdateRule).Requires(resRule, model.Update).Accepts(&UpdateRuleArgs{})
-	reg.Operation(OpDeleteRule, m.opDeleteRule).Requires(resRule, model.Delete).Accepts(&DeleteIdsArgs{})
+	reg.Operation(OpListRules, m.opListRules).Requires(model.ResourceOf(&AlertRuleModel), model.Read).Accepts(&ListRulesArgs{})
+	view.MountSave(reg, OpUpsertRule, func(x *AlertRule) error {
+		if x.TenantId == "" {
+			x.TenantId = m.tenant
+		}
+		out, err := m.UpsertRule(*x)
+		*x = out
+		return err
+	}).Requires(model.ResourceOf(&AlertRuleModel), model.Create|model.Update)
+	reg.Operation(OpUpdateRule, m.opUpdateRule).Requires(model.ResourceOf(&AlertRuleModel), model.Update).Accepts(&UpdateRuleArgs{})
+	view.MountDelete(reg, OpDeleteRule, func(ids []string) error {
+		return m.DeleteRules(ids)
+	}).Requires(model.ResourceOf(&AlertRuleModel), model.Delete)
 
-	reg.Operation(OpListAssignments, m.opListAssignments).Requires(resAssignment, model.Read).Accepts(&ListAssignmentsArgs{})
-	reg.Operation(OpUpsertAssignment, m.opUpsertAssignment).Requires(resAssignment, model.Create|model.Update).Accepts(&UpsertAssignmentArgs{})
-	reg.Operation(OpUpdateAssignment, m.opUpdateAssignment).Requires(resAssignment, model.Update).Accepts(&UpdateAssignmentArgs{})
-	reg.Operation(OpDeleteAssignment, m.opDeleteAssignment).Requires(resAssignment, model.Delete).Accepts(&DeleteIdsArgs{})
+	reg.Operation(OpListAssignments, m.opListAssignments).Requires(model.ResourceOf(&AlertAssignmentModel), model.Read).Accepts(&ListAssignmentsArgs{})
+	view.MountSave(reg, OpUpsertAssignment, func(x *AlertAssignment) error {
+		if x.TenantId == "" {
+			x.TenantId = m.tenant
+		}
+		out, err := m.UpsertAssignment(*x)
+		*x = out
+		return err
+	}).Requires(model.ResourceOf(&AlertAssignmentModel), model.Create|model.Update)
+	reg.Operation(OpUpdateAssignment, m.opUpdateAssignment).Requires(model.ResourceOf(&AlertAssignmentModel), model.Update).Accepts(&UpdateAssignmentArgs{})
+	view.MountDelete(reg, OpDeleteAssignment, func(ids []string) error {
+		return m.DeleteAssignments(ids)
+	}).Requires(model.ResourceOf(&AlertAssignmentModel), model.Delete)
 
-	reg.Operation(OpListAlerts, m.opListAlerts).Requires(resRecord, model.Read).Accepts(&ListAlertsArgs{})
-	reg.Operation(OpResolveAlert, m.opResolveAlert).Requires(resRecord, model.Update).Accepts(&IdArgs{})
-	reg.Operation(OpListDeliveries, m.opListDeliveries).Requires(resDelivery, model.Read).Accepts(&ListDeliveriesArgs{})
-	reg.Operation(OpSummary, m.opSummary).Requires(resSummary, model.Read).Accepts(&TenantArgs{})
-	reg.Operation(OpHealth, m.opHealth).Requires(resHealth, model.Read).Accepts(&TenantArgs{})
-	reg.Operation(OpReload, m.opReload).Requires(resChannel, model.Update).Accepts(&TenantArgs{})
+	reg.Operation(OpListAlerts, m.opListAlerts).Requires(model.ResourceOf(&AlertRecordModel), model.Read).Accepts(&ListAlertsArgs{})
+	reg.Operation(OpResolveAlert, m.opResolveAlert).Requires(model.ResourceOf(&AlertRecordModel), model.Update).Accepts(&IdArgs{})
+	reg.Operation(OpListDeliveries, m.opListDeliveries).Requires(model.ResourceOf(&AlertDeliveryModel), model.Read).Accepts(&ListDeliveriesArgs{})
+	reg.Operation(OpSummary, m.opSummary).Requires(ResourceSummary, model.Read).Accepts(&TenantArgs{})
+	reg.Operation(OpHealth, m.opHealth).Requires(ResourceHealth, model.Read).Accepts(&TenantArgs{})
+	reg.Operation(OpReload, m.opReload).Requires(model.ResourceOf(&AlertChannelModel), model.Update).Accepts(&TenantArgs{})
 
-	reg.Operation(OpRaiseManualAlert, m.opRaiseManualAlert).Requires(resRecord, model.Create).Accepts(&RaiseManualAlertArgs{})
-	reg.Operation(OpMarkAlertSeen, m.opMarkAlertSeen).Requires(resRecord, model.Update).Accepts(&MarkAlertSeenArgs{})
-	reg.Operation(OpUnseenCount, m.opUnseenCount).Requires(resRecord, model.Read).Accepts(&UnseenCountArgs{})
+	reg.Operation(OpRaiseManualAlert, m.opRaiseManualAlert).Requires(model.ResourceOf(&AlertRecordModel), model.Create).Accepts(&RaiseManualAlertArgs{})
+	reg.Operation(OpMarkAlertSeen, m.opMarkAlertSeen).Requires(model.ResourceOf(&AlertRecordModel), model.Update).Accepts(&MarkAlertSeenArgs{})
+	reg.Operation(OpUnseenCount, m.opUnseenCount).Requires(model.ResourceOf(&AlertRecordModel), model.Read).Accepts(&UnseenCountArgs{})
 }
 
 var _ router.OperationModule = (*Module)(nil)
@@ -95,18 +125,18 @@ var _ router.OperationModule = (*Module)(nil)
 // answer codifica v, o responde con el fallo.
 func answer(ctx router.Context, v model.Encodable, err error) {
 	if err != nil {
-		writeError(ctx, err)
+		rpc.WriteError(ctx, err)
 		return
 	}
 	if err := ctx.Encode(v); err != nil {
-		writeError(ctx, err)
+		rpc.WriteError(ctx, err)
 	}
 }
 
 func (m *Module) opListAlerts(ctx router.Context) {
 	var args ListAlertsArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	items, err := m.ListAlerts(args)
@@ -120,7 +150,7 @@ func (m *Module) opListAlerts(ctx router.Context) {
 func (m *Module) opResolveAlert(ctx router.Context) {
 	var args IdArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	rec, err := m.ResolveAlert(args.TenantId, args.Id)
@@ -130,7 +160,7 @@ func (m *Module) opResolveAlert(ctx router.Context) {
 func (m *Module) opListDeliveries(ctx router.Context) {
 	var args ListDeliveriesArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	items, err := m.ListDeliveries(args)
@@ -144,7 +174,7 @@ func (m *Module) opListDeliveries(ctx router.Context) {
 func (m *Module) opSummary(ctx router.Context) {
 	var args TenantArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	items, err := m.Summary(args)
@@ -158,7 +188,7 @@ func (m *Module) opSummary(ctx router.Context) {
 func (m *Module) opHealth(ctx router.Context) {
 	var args TenantArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	h, err := m.Health(args)
@@ -168,7 +198,7 @@ func (m *Module) opHealth(ctx router.Context) {
 func (m *Module) opRaiseManualAlert(ctx router.Context) {
 	var args RaiseManualAlertArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	rec, err := m.RaiseManual(args)
@@ -178,12 +208,12 @@ func (m *Module) opRaiseManualAlert(ctx router.Context) {
 func (m *Module) opMarkAlertSeen(ctx router.Context) {
 	var args MarkAlertSeenArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	err := m.MarkSeen(args.TenantId, args.AlertId, args.RecipientId)
 	if err != nil {
-		writeError(ctx, err)
+		rpc.WriteError(ctx, err)
 		return
 	}
 	ctx.WriteStatus(200)
@@ -192,7 +222,7 @@ func (m *Module) opMarkAlertSeen(ctx router.Context) {
 func (m *Module) opUnseenCount(ctx router.Context) {
 	var args UnseenCountArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	count, err := m.UnseenCount(args.TenantId, args.RecipientId, args.SourceModule)
@@ -204,7 +234,7 @@ func (m *Module) opUnseenCount(ctx router.Context) {
 func (m *Module) opReload(ctx router.Context) {
 	var args TenantArgs
 	if err := ctx.Decode(&args); err != nil {
-		writeError(ctx, decodeError{err})
+		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
 	m.Reload(args.TenantId) // the problems it finds are part of the answer below, not a failure of the operation
