@@ -69,9 +69,9 @@ func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 			Module: ModelName,
 			List: OpListAlerts,
 			Actions: []view.Action{
-				{Op: OpResolveAlert, Label: "Resolver"},
-				{Op: OpMarkAlertSeen, Label: "Marcar como visto"},
-				{Op: OpRaiseManualAlert, Label: "Aviso manual"},
+				{Op: OpResolveAlert, Label: "Resolve"},
+				{Op: OpMarkAlertSeen, Label: "Mark as seen"},
+				{Op: OpRaiseManualAlert, Label: "Manual alert"},
 			},
 		},
 		func() model.ModelSlice { return &AlertRecordList{} })

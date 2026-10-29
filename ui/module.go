@@ -6,7 +6,7 @@ import "webtyp.com/svg"
 const ID = "alert"
 
 // Label es el texto de la entrada de navegación.
-const Label = "Avisos"
+const Label = "Alerts"
 
 const (
 	IconAlert       = svg.Icon("alert")

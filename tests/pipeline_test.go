@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	alertmanager "github.com/veltylabs/alert_manager"
+	"webtyp.com/model"
 	"webtyp.com/fmt"
 	"webtyp.com/msgtype"
 	"webtyp.com/notify"
@@ -197,11 +198,11 @@ func TestReload_WithoutASecretStoreEveryChannelWithASecretFails(t *testing.T) {
 
 func TestStart_RefusesWhatItCannotServe(t *testing.T) {
 	r := wired(t)
-	if err := r.m.Reload("another-tenant"); err != alertmanager.ErrOtherTenant {
+	if err := r.m.Reload("another-tenant"); model.KindOf(err) != model.ErrorInvalid {
 		t.Errorf("Reload for a tenant the instance does not serve: got %v, want ErrOtherTenant", err)
 	}
 	r.start()
-	if err := r.m.Start(); err != alertmanager.ErrStarted {
+	if err := r.m.Start(); model.KindOf(err) != model.ErrorInvalid {
 		t.Errorf("second Start: got %v, want ErrStarted", err)
 	}
 }
@@ -246,7 +247,7 @@ func TestHandle_WorksWithoutEvents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := m.Start(); err != alertmanager.ErrNeedSubscriber {
+	if err := m.Start(); model.KindOf(err) != model.ErrorInvalid {
 		t.Errorf("Start without a Subscriber: got %v, want ErrNeedSubscriber", err)
 	}
 	if _, err := m.CreateChannel(alertmanager.AlertChannel{TenantId: testTenant, Name: "mail", Kind: testKind, Enabled: true}); err != nil {
@@ -270,10 +271,10 @@ func TestHandle_WorksWithoutEvents(t *testing.T) {
 }
 
 func TestNew_RefusesWhatItCannotWorkWithout(t *testing.T) {
-	if _, err := alertmanager.New(orm.New(mem.New()), alertmanager.Deps{Registry: &notify.Registry{}}); err != alertmanager.ErrNeedIDs {
+	if _, err := alertmanager.New(orm.New(mem.New()), alertmanager.Deps{Registry: &notify.Registry{}}); model.KindOf(err) != model.ErrorInvalid {
 		t.Errorf("no IDs: got %v, want ErrNeedIDs", err)
 	}
-	if _, err := alertmanager.New(orm.New(mem.New()), alertmanager.Deps{IDs: &testIDGen{}}); err != alertmanager.ErrNeedRegistry {
+	if _, err := alertmanager.New(orm.New(mem.New()), alertmanager.Deps{IDs: &testIDGen{}}); model.KindOf(err) != model.ErrorInvalid {
 		t.Errorf("no Registry: got %v, want ErrNeedRegistry", err)
 	}
 }

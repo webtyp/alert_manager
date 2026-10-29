@@ -2,8 +2,10 @@
 PLAN: "refactor: module review — errors via rpc.WriteError, resources from tables, screens via view.MountSave, foreign keys, translations"
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 14181794263140915893
+PR: https://github.com/veltylabs/alert_manager/pull/5
+REVIEWED_COMMIT: f374e8d35ad3e25fc552f5e216b0f8f6e8975e39
 ---
 
 > Read AGENTS.md at the repo root before any change.

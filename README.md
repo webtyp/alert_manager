@@ -21,3 +21,10 @@ Proporciona una vista principal ("Bandeja") para ver los avisos, filtrarlos por 
 ## Integración
 
 El módulo se integra con `notify.Registry` para cargar canales de notificación y reglas de enrutamiento. Al recibir un evento, el módulo almacena el aviso, lo asocia con las personas responsables de esa área (`scope`) e intenta entregarlo a través de los canales configurados.
+
+## Cambios del review 2026-10-29
+
+* **Errores**: Usamos `rpc.WriteError` y tipado fuerte a través de `model.NotFound`, `model.Conflict`, `model.Invalid`.
+* **Permisos**: Declarados por tabla mediante `model.ResourceOf(&AlertChannelModel)`, eliminando constantes hardcodeadas.
+* **Operaciones**: Guardar y borrar pantallas utilizan `view.MountSave` y `view.MountDelete`.
+* **Base de datos**: Las claves foráneas de las tablas de este módulo (como `channel_id` y `alert_id`) están correctamente declaradas con `Ref` apuntando a su `model.Definition`.

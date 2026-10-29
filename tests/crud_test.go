@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	alertmanager "github.com/veltylabs/alert_manager"
+	"webtyp.com/model"
 )
 
 func TestChannel_NameIsUniquePerTenant(t *testing.T) {
@@ -11,7 +12,7 @@ func TestChannel_NameIsUniquePerTenant(t *testing.T) {
 	r.channel("mail", true)
 
 	_, err := r.m.CreateChannel(alertmanager.AlertChannel{TenantId: testTenant, Name: "mail", Kind: testKind})
-	if err != alertmanager.ErrChannelNameExists {
+	if model.KindOf(err) != model.ErrorConflict {
 		t.Errorf("same name, same tenant: got %v, want ErrChannelNameExists", err)
 	}
 	if _, err := r.m.CreateChannel(alertmanager.AlertChannel{TenantId: otherTenant, Name: "mail", Kind: testKind}); err != nil {
@@ -29,7 +30,7 @@ func TestChannel_UpdateKeepingItsOwnNameIsNotAConflict(t *testing.T) {
 	}
 	other := r.channel("sms", true)
 	other.Name = "mail"
-	if _, err := r.m.UpdateChannel(other); err != alertmanager.ErrChannelNameExists {
+	if _, err := r.m.UpdateChannel(other); model.KindOf(err) != model.ErrorConflict {
 		t.Errorf("renaming onto an existing name: got %v, want ErrChannelNameExists", err)
 	}
 }
@@ -37,8 +38,8 @@ func TestChannel_UpdateKeepingItsOwnNameIsNotAConflict(t *testing.T) {
 func TestChannel_InvalidNameIsAValidationError(t *testing.T) {
 	r := newRig(t, nil)
 	_, err := r.m.CreateChannel(alertmanager.AlertChannel{TenantId: testTenant, Name: "bad name!", Kind: testKind})
-	if _, ok := err.(alertmanager.ValidationError); !ok {
-		t.Errorf("got %T %v, want a ValidationError", err, err)
+	if model.KindOf(err) != model.ErrorInvalid {
+		t.Errorf("got %v (%v), want model.ErrorInvalid", err, model.KindOf(err))
 	}
 }
 
@@ -46,13 +47,13 @@ func TestSetting_NeedsItsChannelAndAUniqueKey(t *testing.T) {
 	r := newRig(t, nil)
 	c := r.channel("mail", true)
 
-	if _, err := r.m.CreateSetting(alertmanager.AlertChannelSetting{TenantId: testTenant, ChannelId: "missing", Key: "sender", Value: "a@b.cl"}); err != alertmanager.ErrChannelNotFound {
+	if _, err := r.m.CreateSetting(alertmanager.AlertChannelSetting{TenantId: testTenant, ChannelId: "missing", Key: "sender", Value: "a@b.cl"}); model.KindOf(err) != model.ErrorNotFound {
 		t.Errorf("unknown channel: got %v, want ErrChannelNotFound", err)
 	}
 	if _, err := r.m.CreateSetting(alertmanager.AlertChannelSetting{TenantId: testTenant, ChannelId: c.Id, Key: "sender", Value: "a@b.cl"}); err != nil {
 		t.Fatalf("first setting: %v", err)
 	}
-	if _, err := r.m.CreateSetting(alertmanager.AlertChannelSetting{TenantId: testTenant, ChannelId: c.Id, Key: "sender", Value: "x@y.cl"}); err != alertmanager.ErrSettingKeyExists {
+	if _, err := r.m.CreateSetting(alertmanager.AlertChannelSetting{TenantId: testTenant, ChannelId: c.Id, Key: "sender", Value: "x@y.cl"}); model.KindOf(err) != model.ErrorConflict {
 		t.Errorf("same key twice: got %v, want ErrSettingKeyExists", err)
 	}
 }
@@ -84,7 +85,7 @@ func TestRule_OnePerCodeAndChannel(t *testing.T) {
 	r.rule(testCode, "mail", true)
 
 	_, err := r.m.CreateRule(alertmanager.AlertRule{TenantId: testTenant, Code: testCode, ChannelName: "mail", Enabled: true})
-	if err != alertmanager.ErrRuleExists {
+	if model.KindOf(err) != model.ErrorConflict {
 		t.Errorf("duplicate rule: got %v, want ErrRuleExists", err)
 	}
 	if _, err := r.m.CreateRule(alertmanager.AlertRule{TenantId: testTenant, Code: testCode, ChannelName: "sms", Enabled: true}); err != nil {
@@ -95,7 +96,7 @@ func TestRule_OnePerCodeAndChannel(t *testing.T) {
 func TestAssignment_NeedsAnAddress(t *testing.T) {
 	r := newRig(t, nil)
 	_, err := r.m.CreateAssignment(alertmanager.AlertAssignment{TenantId: testTenant, Scope: testScope, Name: "Ana", IsActive: true})
-	if err != alertmanager.ErrNoAddress {
+	if model.KindOf(err) != model.ErrorInvalid {
 		t.Errorf("no email and no phone: got %v, want ErrNoAddress", err)
 	}
 	if _, err := r.m.CreateAssignment(alertmanager.AlertAssignment{TenantId: testTenant, Scope: testScope, Name: "Ana", Phone: "+56912345678", IsActive: true}); err != nil {

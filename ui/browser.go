@@ -5,6 +5,7 @@ import (
 	"webtyp.com/lang"
 	"webtyp.com/router"
 	"webtyp.com/view"
+	"webtyp.com/model"
 )
 
 const (
@@ -31,44 +32,44 @@ func Screens(caller router.Caller) []view.Screen {
 		Children: []view.Screen{
 			{
 				ID:         ID + ".alerts",
-				Label:      "Alertas",
+				Label:      "Alerts",
 				Icon:       string(IconAlerts),
-				Permission: "alert_record",
+				Permission: model.ResourceOf(&alertmanager.AlertRecordModel),
 				Presenter:  alertmanager.NewAlertView(caller, view.WithDescription(descAlerts)),
 			},
 			{
 				ID:         ID + ".channels",
-				Label:      "Canales",
+				Label:      "Channels",
 				Icon:       string(IconChannels),
-				Permission: "alert_channel",
+				Permission: model.ResourceOf(&alertmanager.AlertChannelModel),
 				Presenter:  alertmanager.NewChannelView(caller, view.WithDescription(descChannels)),
 			},
 			{
 				ID:         ID + ".settings",
-				Label:      "Ajustes de canal",
+				Label:      "Channel settings",
 				Icon:       string(IconSettings),
-				Permission: "alert_channel_setting",
+				Permission: model.ResourceOf(&alertmanager.AlertChannelSettingModel),
 				Presenter:  alertmanager.NewSettingView(caller, view.WithDescription(descSettings)),
 			},
 			{
 				ID:         ID + ".rules",
-				Label:      "Reglas",
+				Label:      "Rules",
 				Icon:       string(IconRules),
-				Permission: "alert_rule",
+				Permission: model.ResourceOf(&alertmanager.AlertRuleModel),
 				Presenter:  alertmanager.NewRuleView(caller, view.WithDescription(descRules)),
 			},
 			{
 				ID:         ID + ".assignments",
-				Label:      "Responsables",
+				Label:      "Assignments",
 				Icon:       string(IconAssignments),
-				Permission: "alert_assignment",
+				Permission: model.ResourceOf(&alertmanager.AlertAssignmentModel),
 				Presenter:  alertmanager.NewAssignmentView(caller, view.WithDescription(descAssignments)),
 			},
 			{
 				ID:         ID + ".deliveries",
-				Label:      "Envíos",
+				Label:      "Deliveries",
 				Icon:       string(IconDeliveries),
-				Permission: "alert_delivery",
+				Permission: model.ResourceOf(&alertmanager.AlertDeliveryModel),
 				Presenter:  alertmanager.NewDeliveryView(caller, view.WithDescription(descDeliveries)),
 			},
 		},
