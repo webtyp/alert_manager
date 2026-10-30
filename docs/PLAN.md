@@ -2,8 +2,10 @@
 PLAN: "fix: migrate with ddl.Sync so a new field reaches an existing table"
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 17288365811716575015
+PR: https://github.com/veltylabs/alert_manager/pull/6
+REVIEWED_COMMIT: afa13ec3abff9fab1889afe2cbfd210d95addd5d
 ---
 
 > Read AGENTS.md at the repo root before any change.
