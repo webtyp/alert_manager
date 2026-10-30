@@ -1,5 +1,5 @@
-// Package migrate reconciles the schema this module owns. It is a package of its own, never called by New, so that nothing
-// on a WASM build's import path pulls webtyp.com/ddl: schema work is deploy-time work.
+// Package migrate reconcilia el esquema que este módulo posee. Es un paquete propio, nunca llamado por New, para que nada
+// en la ruta de importación de un binario WASM arrastre webtyp.com/ddl: el trabajo de esquema es trabajo de tiempo de despliegue.
 package migrate
 
 import (
@@ -7,24 +7,19 @@ import (
 	"webtyp.com/ddl"
 )
 
-// Migrate creates the six tables in foreign-key order: the channel first, then its settings; the rules and the people to
-// notify, which reference nothing; the alert and, last, the delivery that references it.
+// Migrate crea las seis tablas en orden de clave foránea: el canal primero, luego sus configuraciones; las reglas y las personas a
+// notificar, que no referencian nada; el aviso y, por último, la entrega que lo referencia.
+//
+//	Ejemplo: `err := migrate.Migrate(conn, compiler)`
 func Migrate(conn ddl.Execer, ddlCompiler ddl.Compiler) error {
-	d := ddl.New(conn, ddlCompiler)
-	if err := d.CreateTable(&alertmanager.AlertChannel{}); err != nil {
-		return err
-	}
-	if err := d.CreateTable(&alertmanager.AlertChannelSetting{}); err != nil {
-		return err
-	}
-	if err := d.CreateTable(&alertmanager.AlertRule{}); err != nil {
-		return err
-	}
-	if err := d.CreateTable(&alertmanager.AlertAssignment{}); err != nil {
-		return err
-	}
-	if err := d.CreateTable(&alertmanager.AlertRecord{}); err != nil {
-		return err
-	}
-	return d.CreateTable(&alertmanager.AlertDelivery{})
+	// Sync y no CreateTable: crea la tabla que falta y además agrega las columnas que un modelo
+	// ganó, así un campo nuevo llega a una base ya instalada. Flujo: https://github.com/webtyp/ddl/blob/main/docs/diagrams/SYNC_FLOW.md
+	return ddl.New(conn, ddlCompiler).Sync(
+		&alertmanager.AlertChannel{},
+		&alertmanager.AlertChannelSetting{},
+		&alertmanager.AlertRule{},
+		&alertmanager.AlertAssignment{},
+		&alertmanager.AlertRecord{},
+		&alertmanager.AlertDelivery{},
+	)
 }

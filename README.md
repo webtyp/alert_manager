@@ -28,3 +28,7 @@ El módulo se integra con `notify.Registry` para cargar canales de notificación
 * **Permisos**: Declarados por tabla mediante `model.ResourceOf(&AlertChannelModel)`, eliminando constantes hardcodeadas.
 * **Operaciones**: Guardar y borrar pantallas utilizan `view.MountSave` y `view.MountDelete`.
 * **Base de datos**: Las claves foráneas de las tablas de este módulo (como `channel_id` y `alert_id`) están correctamente declaradas con `Ref` apuntando a su `model.Definition`.
+
+## Migración
+
+El módulo migra sus tablas llamando a `migrate.Migrate`, que usa `ddl.Sync` para asegurar que las columnas nuevas también se agreguen a las tablas existentes, según este diagrama de flujo: https://github.com/webtyp/ddl/blob/main/docs/diagrams/SYNC_FLOW.md

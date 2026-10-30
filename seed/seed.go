@@ -1,4 +1,4 @@
-// Package seed loads demo data through the module's own methods, so every row is validated like a real one.
+// Package seed carga datos de demostración a través de los propios métodos del módulo, así que cada fila se valida como una real.
 package seed
 
 import (
@@ -6,7 +6,7 @@ import (
 	"webtyp.com/fmt"
 )
 
-// Names and codes the demo uses. DemoKind is the driver kind the demo registers; the web demo and the tests build a driver of it.
+// Nombres y códigos que usa la demostración. DemoKind es el tipo de controlador que la demostración registra; la demo web y las pruebas construyen un controlador de este tipo.
 const (
 	DemoKind    = "demo"
 	ChannelName = "demo-channel"
@@ -16,7 +16,7 @@ const (
 	senderValue = "avisos@example.com"
 )
 
-// Data is what Load created, for the demos that build on it.
+// Data es lo que Load creó, para las demostraciones que construyen sobre ello.
 type Data struct {
 	Channel    alertmanager.AlertChannel
 	Setting    alertmanager.AlertChannelSetting
@@ -24,8 +24,10 @@ type Data struct {
 	Assignment alertmanager.AlertAssignment
 }
 
-// Load creates one channel of kind DemoKind with one public setting, a rule that sends AlertCode through it, and one person
-// assigned to the scope ScopeName.
+// Load crea un canal de tipo DemoKind con una configuración pública, una regla que envía AlertCode a través de él, y una persona
+// asignada al área ScopeName.
+//
+//	Ejemplo: `datos, err := seed.Load(modulo, "tenant_1")`
 func Load(m *alertmanager.Module, tenantID string) (Data, error) {
 	var data Data
 	var err error

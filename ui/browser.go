@@ -20,9 +20,7 @@ const (
 
 // Screens declara las pantallas que este módulo ofrece al menú de la app.
 //
-//	func main() {
-//	    app.RegisterScreens(ui.Screens(caller)...)
-//	}
+//	Ejemplo: `app.RegisterScreens(ui.Screens(caller)...)`
 func Screens(caller router.Caller) []view.Screen {
 	return []view.Screen{{
 		ID:    ID,

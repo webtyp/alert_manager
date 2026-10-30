@@ -12,7 +12,7 @@ import (
 	"webtyp.com/time"
 )
 
-// Deps are what the module needs from the application that composes it.
+// Deps son las dependencias que el módulo necesita de la aplicación que lo compone.
 type Deps struct {
 	IDs        model.IDGenerator     // required: the module never builds a generator
 	Registry   *notify.Registry      // required: the app registers its drivers on it; the module loads the stored channels into it and delivers through it
@@ -21,7 +21,7 @@ type Deps struct {
 	TenantID   string                // required by Start: the tenant whose channels, rules and people this module instance serves
 }
 
-// Module stores the alerts of ONE tenant per instance (Deps.TenantID) and delivers them through the channels that tenant
+// Module almacena los avisos de UN inquilino por instancia (Deps.TenantID) y los entrega a través de los canales que el inquilino
 // configured. The CRUD operations take the tenant as an argument like every module's; the pipeline, which has no caller, uses Deps.TenantID.
 type Module struct {
 	db      *orm.DB
@@ -51,6 +51,8 @@ func New(db *orm.DB, deps Deps) (*Module, error) {
 	return &Module{db: db, ids: deps.IDs, reg: deps.Registry, secrets: secrets, sub: deps.Subscriber, tenant: deps.TenantID}, nil
 }
 
+//
+//	Ejemplo: `nombre := modulo.ModelName()`
 func (m *Module) ModelName() string { return ModelName }
 
 // noSecrets is the resolver used when the app gave none: every secret is missing, and the driver reports it.
@@ -60,10 +62,12 @@ func (noSecrets) Secret(string) (string, error) { return "", ErrNoSecrets }
 
 // ---- start, stop, reload ----
 
-// Start loads the stored channels and rules of Deps.TenantID, checks them, and begins to handle every alert raised on
+// Start carga los canales y reglas almacenados de Deps.TenantID, los comprueba, y comienza a manejar cada aviso generado en
 // notify.TopicAlert. The returned error is the configuration problem found (see Reload); it does not stop the pipeline:
 // alerts are stored in the inbox and delivered through the channels that work, and Health keeps showing the problem.
-// A second Start returns ErrStarted.
+// Un segundo Start devuelve ErrStarted.
+//
+//	Ejemplo: `err := modulo.Start()`
 func (m *Module) Start() error {
 	if m.sub == nil {
 		return ErrNeedSubscriber
@@ -86,7 +90,9 @@ func (m *Module) Start() error {
 	return m.Reload(m.tenant)
 }
 
-// Stop ends the delivery of alerts to the module. It does nothing if the module is not started.
+// Stop finaliza la entrega de avisos al módulo. No hace nada si el módulo no está iniciado.
+//
+//	Ejemplo: `modulo.Stop()`
 func (m *Module) Stop() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -96,9 +102,9 @@ func (m *Module) Stop() {
 	}
 }
 
-// Reload rebuilds the channel set of the registry from the stored channels of the tenant and checks every enabled rule against
+// Reload reconstruye el conjunto de canales del registro a partir de los canales almacenados del inquilino y comprueba cada regla habilitada contra
 // it. Call it after every change to channels, settings or rules. A channel that fails to build does not stop the others.
-// The returned error (also kept for Health) lists every problem: channels that did not build and rules naming a channel
+// El error devuelto (también guardado para Health) enumera cada problema: canales que no se construyeron y reglas nombrando un canal
 // that is disabled, failed or missing. Nil means every automation can reach its channels.
 func (m *Module) Reload(tenantId string) error {
 	if m.tenant != "" && tenantId != m.tenant {
@@ -171,7 +177,7 @@ func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
 	return configs, nil
 }
 
-// automations groups the enabled rules of the tenant by alert code: one notify.Automation per code.
+// automations agrupa las reglas habilitadas del inquilino por código de aviso: un notify.Automation por código.
 func (m *Module) automations(tenantId string) ([]notify.Automation, error) {
 	rules, err := m.ListRules(ListRulesArgs{TenantId: tenantId})
 	if err != nil {
@@ -197,13 +203,15 @@ func (m *Module) automations(tenantId string) ([]notify.Automation, error) {
 	return autos, nil
 }
 
-// ---- the pipeline ----
+// ---- el flujo ----
 
-// Handle stores one alert in the inbox and delivers it, through the channels of its rules, to every active person assigned
-// to its scope. Every attempt, successful or not, is recorded as an AlertDelivery. Nothing is dropped silently: an alert
-// that nobody can receive leaves a delivery with the reason (ErrNoAssignee) and Health counts it as failed. Start subscribes
-// Handle to notify.TopicAlert; an app that does not use events can call it directly. A failure of the pipeline itself
-// (the alert could not be stored) is kept for Health.
+// Handle almacena un aviso en la bandeja de entrada y lo entrega, a través de los canales de sus reglas, a cada persona activa asignada
+// a su área. Cada intento, exitoso o no, se registra como un AlertDelivery. Nada se descarta en silencio: un aviso
+// que nadie puede recibir deja una entrega con el motivo (ErrNoAssignee) y Health lo cuenta como fallido. Start suscribe
+// Handle a notify.TopicAlert; una app que no usa eventos puede llamarlo directamente. Un fallo del propio proceso
+// (el aviso no se pudo almacenar) se guarda para Health.
+//
+//	Ejemplo: `modulo.Handle(aviso)`
 func (m *Module) Handle(a notify.Alert) {
 	tenantId := m.tenant
 	now := int64(time.NowUnix())
@@ -261,7 +269,7 @@ func (m *Module) recordDelivery(rec AlertRecord, p AlertAssignment, channel stri
 	}
 }
 
-// channelsFor returns the channel names of the enabled rules of one alert code.
+// channelsFor devuelve los nombres de canal de las reglas habilitadas de un código de aviso.
 func (m *Module) channelsFor(tenantId, code string) ([]string, error) {
 	autos, err := m.automations(tenantId)
 	if err != nil {
@@ -275,7 +283,7 @@ func (m *Module) channelsFor(tenantId, code string) ([]string, error) {
 	return nil, nil
 }
 
-// assigneesOf returns the active people assigned to a scope.
+// assigneesOf devuelve las personas activas asignadas a un área.
 func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
 	all, err := m.ListAssignments(ListAssignmentsArgs{TenantId: tenantId, Scope: scope})
 	if err != nil {
@@ -290,9 +298,9 @@ func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) 
 	return out, nil
 }
 
-// ---- the rules of each entity that the field constraints cannot express ----
+// ---- las reglas de cada entidad que las restricciones de campo no pueden expresar ----
 
-// checkChannel: the name is unique in the tenant.
+// checkChannel: el nombre es único en el inquilino.
 func (m *Module) checkChannel(db *orm.DB, c *AlertChannel, existing *AlertChannel) error {
 	if existing != nil && existing.Name == c.Name {
 		return nil
@@ -307,7 +315,7 @@ func (m *Module) checkChannel(db *orm.DB, c *AlertChannel, existing *AlertChanne
 	return nil
 }
 
-// checkSetting: the channel exists in the tenant and the key is unique in the channel.
+// checkSetting: el canal existe en el inquilino y la clave es única en el canal.
 func (m *Module) checkSetting(db *orm.DB, s *AlertChannelSetting, existing *AlertChannelSetting) error {
 	if _, err := getChannel(db, s.TenantId, s.ChannelId); err != nil {
 		return err
@@ -325,7 +333,7 @@ func (m *Module) checkSetting(db *orm.DB, s *AlertChannelSetting, existing *Aler
 	return nil
 }
 
-// checkRule: one rule per (code, channel_name) in the tenant.
+// checkRule: una regla por (código, nombre_canal) en el inquilino.
 func (m *Module) checkRule(db *orm.DB, r *AlertRule, existing *AlertRule) error {
 	if existing != nil && existing.Code == r.Code && existing.ChannelName == r.ChannelName {
 		return nil
@@ -340,7 +348,7 @@ func (m *Module) checkRule(db *orm.DB, r *AlertRule, existing *AlertRule) error 
 	return nil
 }
 
-// checkAssignment: a person to notify has at least one address.
+// checkAssignment: una persona a notificar tiene al menos una dirección.
 func (m *Module) checkAssignment(db *orm.DB, a *AlertAssignment, existing *AlertAssignment) error {
 	if a.Email == "" && a.Phone == "" {
 		return ErrNoAddress
@@ -348,7 +356,7 @@ func (m *Module) checkAssignment(db *orm.DB, a *AlertAssignment, existing *Alert
 	return nil
 }
 
-// beforeChannelDelete removes the settings of a channel with it: they mean nothing alone.
+// beforeChannelDelete elimina las configuraciones de un canal junto con él: no significan nada solas.
 func (m *Module) beforeChannelDelete(c AlertChannel) error {
 	settings, err := m.ListSettings(ListSettingsArgs{TenantId: c.TenantId, ChannelId: c.Id})
 	if err != nil {
@@ -366,7 +374,9 @@ func (m *Module) beforeSettingDelete(AlertChannelSetting) error { return nil }
 func (m *Module) beforeRuleDelete(AlertRule) error              { return nil }
 func (m *Module) beforeAssignmentDelete(AlertAssignment) error  { return nil }
 
-// RaiseManual raises an alert manually by a user, storing the alert and delivering it to the assignees of its scope.
+// RaiseManual emite un aviso manualmente por un usuario, almacenando el aviso y entregándolo a los asignados a su área.
+//
+//	Ejemplo: `aviso, err := modulo.RaiseManual(args)`
 func (m *Module) RaiseManual(cmd RaiseManualAlertArgs) (AlertRecord, error) {
 	if err := cmd.Validate(model.ActionCreate); err != nil {
 		return AlertRecord{}, err
@@ -408,7 +418,9 @@ func (m *Module) RaiseManual(cmd RaiseManualAlertArgs) (AlertRecord, error) {
 	return rec, nil
 }
 
-// MarkSeen updates seen_at on all AlertDelivery records matching the tenant, alert, and recipient where seen_at == 0.
+// MarkSeen actualiza seen_at en todos los registros AlertDelivery que coinciden con el inquilino, el aviso y el destinatario donde seen_at == 0.
+//
+//	Ejemplo: `err := modulo.MarkSeen(tenantId, alertId, recipientId)`
 func (m *Module) MarkSeen(tenantId, alertId, recipientId string) error {
 	now := int64(time.NowUnix())
 	var proxy AlertDelivery
@@ -431,7 +443,9 @@ func (m *Module) MarkSeen(tenantId, alertId, recipientId string) error {
 	return nil
 }
 
-// UnseenCount returns the count of unseen alerts for a recipient in a module (if provided) or across all modules.
+// UnseenCount devuelve el número de avisos no vistos por un destinatario en un módulo (si se proporciona) o en todos los módulos.
+//
+//	Ejemplo: `conteo, err := modulo.UnseenCount(tenantId, recipientId, "")`
 func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, error) {
 	var d AlertDelivery
 	qb := m.db.Query(&d).
@@ -447,7 +461,7 @@ func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, e
 		return len(list), nil
 	}
 
-	// Filter by sourceModule manually since SourceModule is on the AlertRecord.
+	// Filtrar por sourceModule manualmente porque SourceModule está en AlertRecord.
 	var count int
 	for _, delivery := range list {
 		var rec AlertRecord
