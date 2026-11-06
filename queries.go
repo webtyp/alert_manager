@@ -265,3 +265,135 @@ func (m *Module) Health(a TenantArgs) (Health, error) {
 
 // maxCount es el límite que Health pide a las listas: más de lo que alberga cualquier bandeja.
 const maxCount = 1000000
+
+// listChannelsView devuelve los canales del inquilino paginados para la vista.
+func (m *Module) listChannelsView(search, after string, limit int64) ([]AlertChannel, error) {
+	var proxy AlertChannel
+	qb := m.db.Query(&proxy).Where(AlertChannel_.TenantId).Eq(m.tenant)
+	if search != "" {
+		qb = qb.Where(AlertChannel_.Name).Like("%" + search + "%")
+	}
+	if after != "" {
+		qb = qb.Where(AlertChannel_.Id).Gt(after)
+	}
+	qb = qb.OrderBy(AlertChannel_.Id).Asc().Limit(int(limit))
+	list, err := ReadAllAlertChannel(qb)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AlertChannel, len(list))
+	for i, c := range list {
+		out[i] = *c
+	}
+	return out, nil
+}
+
+// listSettingsView devuelve las configuraciones del inquilino paginadas para la vista.
+func (m *Module) listSettingsView(search, after string, limit int64) ([]AlertChannelSetting, error) {
+	var proxy AlertChannelSetting
+	qb := m.db.Query(&proxy).Where(AlertChannelSetting_.TenantId).Eq(m.tenant)
+	if search != "" {
+		qb = qb.Where(AlertChannelSetting_.Key).Like("%" + search + "%")
+	}
+	if after != "" {
+		qb = qb.Where(AlertChannelSetting_.Id).Gt(after)
+	}
+	qb = qb.OrderBy(AlertChannelSetting_.Id).Asc().Limit(int(limit))
+	list, err := ReadAllAlertChannelSetting(qb)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AlertChannelSetting, len(list))
+	for i, s := range list {
+		out[i] = *s
+	}
+	return out, nil
+}
+
+// listRulesView devuelve las reglas del inquilino paginadas para la vista.
+func (m *Module) listRulesView(search, after string, limit int64) ([]AlertRule, error) {
+	var proxy AlertRule
+	qb := m.db.Query(&proxy).Where(AlertRule_.TenantId).Eq(m.tenant)
+	if search != "" {
+		qb = qb.Where(AlertRule_.Code).Like("%" + search + "%")
+	}
+	if after != "" {
+		qb = qb.Where(AlertRule_.Id).Gt(after)
+	}
+	qb = qb.OrderBy(AlertRule_.Id).Asc().Limit(int(limit))
+	list, err := ReadAllAlertRule(qb)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AlertRule, len(list))
+	for i, r := range list {
+		out[i] = *r
+	}
+	return out, nil
+}
+
+// listAssignmentsView devuelve las asignaciones del inquilino paginadas para la vista.
+func (m *Module) listAssignmentsView(search, after string, limit int64) ([]AlertAssignment, error) {
+	var proxy AlertAssignment
+	qb := m.db.Query(&proxy).Where(AlertAssignment_.TenantId).Eq(m.tenant)
+	if search != "" {
+		qb = qb.Where(AlertAssignment_.Name).Like("%" + search + "%")
+	}
+	if after != "" {
+		qb = qb.Where(AlertAssignment_.Id).Gt(after)
+	}
+	qb = qb.OrderBy(AlertAssignment_.Id).Asc().Limit(int(limit))
+	list, err := ReadAllAlertAssignment(qb)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AlertAssignment, len(list))
+	for i, a := range list {
+		out[i] = *a
+	}
+	return out, nil
+}
+
+// listAlertsView devuelve los avisos del inquilino paginados para la vista.
+func (m *Module) listAlertsView(search, after string, limit int64) ([]AlertRecord, error) {
+	var proxy AlertRecord
+	qb := m.db.Query(&proxy).Where(AlertRecord_.TenantId).Eq(m.tenant)
+	if search != "" {
+		qb = qb.Where(AlertRecord_.Subject).Like("%" + search + "%")
+	}
+	if after != "" {
+		qb = qb.Where(AlertRecord_.Id).Gt(after)
+	}
+	qb = qb.OrderBy(AlertRecord_.Id).Asc().Limit(int(limit))
+	list, err := ReadAllAlertRecord(qb)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AlertRecord, len(list))
+	for i, r := range list {
+		out[i] = *r
+	}
+	return out, nil
+}
+
+// listDeliveriesView devuelve los entregas del inquilino paginados para la vista.
+func (m *Module) listDeliveriesView(search, after string, limit int64) ([]AlertDelivery, error) {
+	var proxy AlertDelivery
+	qb := m.db.Query(&proxy).Where(AlertDelivery_.TenantId).Eq(m.tenant)
+	if search != "" {
+		qb = qb.Where(AlertDelivery_.RecipientName).Like("%" + search + "%")
+	}
+	if after != "" {
+		qb = qb.Where(AlertDelivery_.Id).Gt(after)
+	}
+	qb = qb.OrderBy(AlertDelivery_.Id).Asc().Limit(int(limit))
+	list, err := ReadAllAlertDelivery(qb)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AlertDelivery, len(list))
+	for i, d := range list {
+		out[i] = *d
+	}
+	return out, nil
+}
