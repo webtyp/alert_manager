@@ -2,8 +2,10 @@
 PLAN: "feat!: paged lists searched on the server (view v0.6.64)"
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 14461528620151760720
+PR: https://github.com/veltylabs/alert_manager/pull/7
+REVIEWED_COMMIT: d8d9bfeb1dad8fb4a4314a45929bec86ede0e40a
 ---
 
 > Read AGENTS.md at the repo root before any change.
