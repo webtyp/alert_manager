@@ -52,7 +52,7 @@ var (
 //
 //	Ejemplo: `modulo.MountOperations(registro)`
 func (m *Module) MountOperations(reg router.OperationRegistry) {
-	reg.Operation(OpListChannels, m.opListChannels).Requires(model.ResourceOf(&AlertChannelModel), model.Read).Accepts(&ListChannelsArgs{})
+	reg.Operation(OpListChannels, m.opListChannels).Requires(model.ResourceOf(&AlertChannelModel), model.Read).Accepts(&view.ListArgs{})
 	view.MountSave(reg, OpUpsertChannel, func(x *AlertChannel) error {
 		if x.TenantId == "" {
 			x.TenantId = m.tenant
@@ -66,7 +66,7 @@ func (m *Module) MountOperations(reg router.OperationRegistry) {
 		return m.DeleteChannels(ids)
 	}).Requires(model.ResourceOf(&AlertChannelModel), model.Delete)
 
-	reg.Operation(OpListSettings, m.opListSettings).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Read).Accepts(&ListSettingsArgs{})
+	reg.Operation(OpListSettings, m.opListSettings).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Read).Accepts(&view.ListArgs{})
 	view.MountSave(reg, OpUpsertSetting, func(x *AlertChannelSetting) error {
 		if x.TenantId == "" {
 			x.TenantId = m.tenant
@@ -80,7 +80,7 @@ func (m *Module) MountOperations(reg router.OperationRegistry) {
 		return m.DeleteSettings(ids)
 	}).Requires(model.ResourceOf(&AlertChannelSettingModel), model.Delete)
 
-	reg.Operation(OpListRules, m.opListRules).Requires(model.ResourceOf(&AlertRuleModel), model.Read).Accepts(&ListRulesArgs{})
+	reg.Operation(OpListRules, m.opListRules).Requires(model.ResourceOf(&AlertRuleModel), model.Read).Accepts(&view.ListArgs{})
 	view.MountSave(reg, OpUpsertRule, func(x *AlertRule) error {
 		if x.TenantId == "" {
 			x.TenantId = m.tenant
@@ -94,7 +94,7 @@ func (m *Module) MountOperations(reg router.OperationRegistry) {
 		return m.DeleteRules(ids)
 	}).Requires(model.ResourceOf(&AlertRuleModel), model.Delete)
 
-	reg.Operation(OpListAssignments, m.opListAssignments).Requires(model.ResourceOf(&AlertAssignmentModel), model.Read).Accepts(&ListAssignmentsArgs{})
+	reg.Operation(OpListAssignments, m.opListAssignments).Requires(model.ResourceOf(&AlertAssignmentModel), model.Read).Accepts(&view.ListArgs{})
 	view.MountSave(reg, OpUpsertAssignment, func(x *AlertAssignment) error {
 		if x.TenantId == "" {
 			x.TenantId = m.tenant
@@ -108,9 +108,9 @@ func (m *Module) MountOperations(reg router.OperationRegistry) {
 		return m.DeleteAssignments(ids)
 	}).Requires(model.ResourceOf(&AlertAssignmentModel), model.Delete)
 
-	reg.Operation(OpListAlerts, m.opListAlerts).Requires(model.ResourceOf(&AlertRecordModel), model.Read).Accepts(&ListAlertsArgs{})
+	reg.Operation(OpListAlerts, m.opListAlerts).Requires(model.ResourceOf(&AlertRecordModel), model.Read).Accepts(&view.ListArgs{})
 	reg.Operation(OpResolveAlert, m.opResolveAlert).Requires(model.ResourceOf(&AlertRecordModel), model.Update).Accepts(&IdArgs{})
-	reg.Operation(OpListDeliveries, m.opListDeliveries).Requires(model.ResourceOf(&AlertDeliveryModel), model.Read).Accepts(&ListDeliveriesArgs{})
+	reg.Operation(OpListDeliveries, m.opListDeliveries).Requires(model.ResourceOf(&AlertDeliveryModel), model.Read).Accepts(&view.ListArgs{})
 	reg.Operation(OpSummary, m.opSummary).Requires(ResourceSummary, model.Read).Accepts(&TenantArgs{})
 	reg.Operation(OpHealth, m.opHealth).Requires(ResourceHealth, model.Read).Accepts(&TenantArgs{})
 	reg.Operation(OpReload, m.opReload).Requires(model.ResourceOf(&AlertChannelModel), model.Update).Accepts(&TenantArgs{})
