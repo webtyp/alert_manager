@@ -21,7 +21,7 @@ const (
 //	Ejemplo: `vista := alertmanager.NewChannelView(caller)`
 func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListChannels, Save: OpUpsertChannel, Update: OpUpdateChannel, Delete: OpDeleteChannel},
+		view.Ops{Module: ModelName, List: OpListChannels, Save: OpUpsertChannel, Update: OpUpdateChannel, Delete: OpDeleteChannel, Page: view.Page{First: view.All}},
 		func() model.ModelSlice { return &AlertChannelList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleChannels)}, opts...)
 	return view.New(b, &AlertChannel{}, allOpts...)
@@ -32,7 +32,7 @@ func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewSettingView(caller)`
 func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListSettings, Save: OpUpsertSetting, Update: OpUpdateSetting, Delete: OpDeleteSetting},
+		view.Ops{Module: ModelName, List: OpListSettings, Save: OpUpsertSetting, Update: OpUpdateSetting, Delete: OpDeleteSetting, Page: view.Page{First: view.All}},
 		func() model.ModelSlice { return &AlertChannelSettingList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleSettings)}, opts...)
 	return view.New(b, &AlertChannelSetting{}, allOpts...)
@@ -43,7 +43,7 @@ func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewRuleView(caller)`
 func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListRules, Save: OpUpsertRule, Update: OpUpdateRule, Delete: OpDeleteRule},
+		view.Ops{Module: ModelName, List: OpListRules, Save: OpUpsertRule, Update: OpUpdateRule, Delete: OpDeleteRule, Page: view.Page{First: view.All}},
 		func() model.ModelSlice { return &AlertRuleList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleRules)}, opts...)
 	return view.New(b, &AlertRule{}, allOpts...)
@@ -54,7 +54,7 @@ func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewAssignmentView(caller)`
 func NewAssignmentView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListAssignments, Save: OpUpsertAssignment, Update: OpUpdateAssignment, Delete: OpDeleteAssignment},
+		view.Ops{Module: ModelName, List: OpListAssignments, Save: OpUpsertAssignment, Update: OpUpdateAssignment, Delete: OpDeleteAssignment, Page: view.Page{First: view.All}},
 		func() model.ModelSlice { return &AlertAssignmentList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleAssignments)}, opts...)
 	return view.New(b, &AlertAssignment{}, allOpts...)
@@ -73,6 +73,7 @@ func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 				{Op: OpMarkAlertSeen, Label: "Mark as seen"},
 				{Op: OpRaiseManualAlert, Label: "Manual alert"},
 			},
+			Page: view.Page{First: 50, Size: 50, More: true},
 		},
 		func() model.ModelSlice { return &AlertRecordList{} })
 	allOpts := append([]view.Option{view.WithTitle("Bandeja")}, opts...)
@@ -84,7 +85,7 @@ func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewDeliveryView(caller)`
 func NewDeliveryView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListDeliveries},
+		view.Ops{Module: ModelName, List: OpListDeliveries, Page: view.Page{First: 50, Size: 50, More: true}},
 		func() model.ModelSlice { return &AlertDeliveryList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleDeliveries)}, opts...)
 	return view.New(b, &AlertDelivery{}, allOpts...)

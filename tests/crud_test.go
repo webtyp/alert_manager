@@ -5,6 +5,8 @@ import (
 
 	alertmanager "github.com/veltylabs/alert_manager"
 	"webtyp.com/model"
+	"webtyp.com/router/loopback"
+	"webtyp.com/view"
 )
 
 func TestChannel_NameIsUniquePerTenant(t *testing.T) {
@@ -160,5 +162,47 @@ func TestItemsDeclaredOnFields(t *testing.T) {
 	d := alertmanager.AlertDelivery{Id: "6", RecipientName: "John", Channel: "Email"}
 	if row := d.Item(); row.Label != "John" || row.Description != "Email" {
 		t.Errorf("delivery row: %v", row)
+	}
+}
+
+func TestChannels_ListAcceptsListArgs(t *testing.T) {
+	r := newRig(t, nil)
+	r.channel("A_mail", true)
+	r.channel("B_sms", true)
+	r.channel("C_push", true)
+
+	ops := alertmanager.ModelName + "." + alertmanager.OpListChannels
+	caller := view.NewRecords().Caller(loopback.WithTenant(testTenant, r.m))
+
+	// test limit
+	var req view.ListArgs
+	req.Limit = 2
+	var list alertmanager.AlertChannelList
+
+	var err error
+	caller.Call(ops, &req, &list, func(e error) { err = e })
+	if err != nil || len(list) != 2 {
+		t.Fatalf("expected 2 channels, got %d. err: %v", len(list), err)
+	}
+
+	// test search
+	req = view.ListArgs{Search: "sms", Limit: 10}
+	list = nil
+	caller.Call(ops, &req, &list, func(e error) { err = e })
+	if err != nil || len(list) != 1 || list[0].Name != "B_sms" {
+		t.Fatalf("search failed, got %+v", list)
+	}
+
+	// test after
+	req = view.ListArgs{After: list[0].Id, Limit: 10}
+	var afterList alertmanager.AlertChannelList
+	caller.Call(ops, &req, &afterList, func(e error) { err = e })
+	if err != nil {
+		t.Fatalf("after failed, err: %v", err)
+	}
+	if len(afterList) == 0 {
+		// depending on ids, we might get 0 or more, but we shouldn't get the same id
+	} else if afterList[0].Id == list[0].Id {
+		t.Fatalf("after failed, first element should be excluded")
 	}
 }

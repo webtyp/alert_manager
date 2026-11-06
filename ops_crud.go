@@ -3,17 +3,18 @@ package alertmanager
 import (
 	"webtyp.com/rpc"
 	"webtyp.com/router"
+	"webtyp.com/view"
 )
 
 // Manejadores de las operaciones CRUD: decodifican, llaman al método, codifican; cada fallo pasa por rpc.WriteError.
 
 func (m *Module) opListChannels(ctx router.Context) {
-	var args ListChannelsArgs
+	var args view.ListArgs
 	if err := ctx.Decode(&args); err != nil {
 		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
-	items, err := m.ListChannels(args)
+	items, err := m.listChannelsView(args.Search, args.After, view.Cap(args.Limit))
 	list := make(AlertChannelList, len(items))
 	for i := range items {
 		list[i] = &items[i]
@@ -41,12 +42,12 @@ func (m *Module) opUpdateChannel(ctx router.Context) {
 
 
 func (m *Module) opListSettings(ctx router.Context) {
-	var args ListSettingsArgs
+	var args view.ListArgs
 	if err := ctx.Decode(&args); err != nil {
 		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
-	items, err := m.ListSettings(args)
+	items, err := m.listSettingsView(args.Search, args.After, view.Cap(args.Limit))
 	list := make(AlertChannelSettingList, len(items))
 	for i := range items {
 		list[i] = &items[i]
@@ -74,12 +75,12 @@ func (m *Module) opUpdateSetting(ctx router.Context) {
 
 
 func (m *Module) opListRules(ctx router.Context) {
-	var args ListRulesArgs
+	var args view.ListArgs
 	if err := ctx.Decode(&args); err != nil {
 		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
-	items, err := m.ListRules(args)
+	items, err := m.listRulesView(args.Search, args.After, view.Cap(args.Limit))
 	list := make(AlertRuleList, len(items))
 	for i := range items {
 		list[i] = &items[i]
@@ -107,12 +108,12 @@ func (m *Module) opUpdateRule(ctx router.Context) {
 
 
 func (m *Module) opListAssignments(ctx router.Context) {
-	var args ListAssignmentsArgs
+	var args view.ListArgs
 	if err := ctx.Decode(&args); err != nil {
 		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
-	items, err := m.ListAssignments(args)
+	items, err := m.listAssignmentsView(args.Search, args.After, view.Cap(args.Limit))
 	list := make(AlertAssignmentList, len(items))
 	for i := range items {
 		list[i] = &items[i]

@@ -134,12 +134,12 @@ func answer(ctx router.Context, v model.Encodable, err error) {
 }
 
 func (m *Module) opListAlerts(ctx router.Context) {
-	var args ListAlertsArgs
+	var args view.ListArgs
 	if err := ctx.Decode(&args); err != nil {
 		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
-	items, err := m.ListAlerts(args)
+	items, err := m.listAlertsView(args.Search, args.After, view.Cap(args.Limit))
 	list := make(AlertRecordList, len(items))
 	for i := range items {
 		list[i] = &items[i]
@@ -158,12 +158,12 @@ func (m *Module) opResolveAlert(ctx router.Context) {
 }
 
 func (m *Module) opListDeliveries(ctx router.Context) {
-	var args ListDeliveriesArgs
+	var args view.ListArgs
 	if err := ctx.Decode(&args); err != nil {
 		rpc.WriteError(ctx, ErrCannotRead)
 		return
 	}
-	items, err := m.ListDeliveries(args)
+	items, err := m.listDeliveriesView(args.Search, args.After, view.Cap(args.Limit))
 	list := make(AlertDeliveryList, len(items))
 	for i := range items {
 		list[i] = &items[i]

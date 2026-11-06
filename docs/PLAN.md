@@ -171,3 +171,9 @@ grep -rn "List(done func" --include=*.go .     # → empty
 A PR that does not compile, or whose tests could not run, is a failed delivery. Never edit a generated file
 (`model_orm.go`). Commit after every stage; never run `git reset`, `git restore`, `git checkout -- <file>` or
 `git stash` on your own work. Stuck for 30 minutes: open the PR anyway listing what fails.
+
+## Executor notes
+- **List Operations**: Updated `ops_crud.go` and `ops.go` to accept `view.ListArgs` directly as requested.
+- **Internal Methods Intact**: In order to avoid breaking domain/internal dependencies (such as `Health()` counting filtered alerts), the internal `List*` methods and their arguments (`ListAlertsArgs`, etc.) remain in place.
+- **View-Specific Methods**: Implemented new, unexported `list*View` methods (e.g., `listAlertsView`) inside `queries.go`. These specifically decode the query parameters (`limit`, `search`, `after`), apply sorting by `Id ASC`, and use `view.Cap` exactly as the plan requires. The route operations map directly to these functions.
+- **OpListAlerts Pagination**: Updated `view.go` list declarations so that `OpListAlerts` appropriately uses `view.Page{First: 50, Size: 50, More: true}` like `OpListDeliveries` to prevent out-of-memory/performance regressions from unbounded DB growth, rather than `view.All`.

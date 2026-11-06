@@ -17,6 +17,11 @@ Proporciona una vista principal ("Bandeja") para ver los avisos, filtrarlos por 
 | `mark_alert_seen` | Marca todas las entregas de un aviso como vistas por un destinatario. |
 | `unseen_count` | Devuelve el número de avisos no vistos por un destinatario en un módulo específico o en todos los módulos. |
 | `resolve_alert` | Marca un aviso como resuelto, guardando la fecha de resolución. |
+| `list_alerts`, `list_channels`, `list_settings`, `list_rules`, `list_assignments`, `list_deliveries` | Recuperan listas paginadas de entidades ordenadas por su identificador único. Utilizan `view.ListArgs` (con parámetros limit, after y search) y el filtrado se hace desde el servidor. |
+
+## Listas paginadas y búsqueda en el servidor
+
+Todas las listas del módulo cargan los datos según lo especificado en su `view.Page` (por defecto `view.All` o `view.Page{First: 50, Size: 50, More: true}`) y la búsqueda se realiza del lado del servidor. El cliente envía `view.ListArgs` para solicitar una página, indicando el registro anterior a continuar (`after`) y el filtro de texto (`search`).
 
 ## Integración
 
