@@ -4,8 +4,6 @@ import "webtyp.com/model"
 
 // The wire shapes of the operations the generic view drives (webtyp.com/view sends exactly these).
 
-
-
 func writeStrings(w model.FieldWriter, name string, values []string) {
 	arr := w.Array(name, len(values))
 	for _, v := range values {

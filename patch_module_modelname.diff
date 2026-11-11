@@ -1,9 +1,0 @@
-<<<<<<< SEARCH
-//
-//	Ejemplo: `nombre := modulo.ModelName()`
-func (m *Module) ModelName() string { return ModelName }
-
-// noSecrets is the resolver used when the app gave none: every secret is missing, and the driver reports it.
-=======
-// noSecrets is the resolver used when the app gave none: every secret is missing, and the driver reports it.
->>>>>>> REPLACE

@@ -6,7 +6,7 @@ import (
 )
 
 func (p *ScopeSummary) Read(a crud.CurrentUser, filter *ScopeSummary, args crud.ReadArgs, m *Module) (model.ModelSlice, error) {
-	items, err := m.Summary(TenantArgs{TenantId: a.TenantId})
+	items, err := m.Summary(TenantArgs{TenantId: m.tenant})
 	if err != nil {
 		return nil, err
 	}

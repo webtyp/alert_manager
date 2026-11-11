@@ -3,7 +3,10 @@ package seed
 
 import (
 	alertmanager "github.com/veltylabs/alert_manager"
+	"webtyp.com/crud"
 	"webtyp.com/fmt"
+	"webtyp.com/model"
+	"webtyp.com/router"
 )
 
 // Nombres y códigos que usa la demostración. DemoKind es el tipo de controlador que la demostración registra; la demo web y las pruebas construyen un controlador de este tipo.
@@ -25,23 +28,29 @@ type Data struct {
 }
 
 // Load crea un canal de tipo DemoKind con una configuración pública, una regla que envía AlertCode a través de él, y una persona
-// asignada al área ScopeName.
+// asignada al área ScopeName, por las mismas operaciones que usa la app (el inquilino sale del módulo, tenantID se conserva por compatibilidad).
 //
 //	Ejemplo: `datos, err := seed.Load(modulo, "tenant_1")`
 func Load(m *alertmanager.Module, tenantID string) (Data, error) {
 	var data Data
-	var err error
-	if data.Channel, err = m.CreateChannel(alertmanager.AlertChannel{TenantId: tenantID, Name: ChannelName, Kind: DemoKind, Enabled: true}); err != nil {
-		return data, fmt.Err("seed: CreateChannel", err)
+	caller := crud.LoopbackActingAs(nil, "seed", m)
+	create := func(entity string, rec model.Model, out model.Model) error {
+		var callErr error
+		caller.Call(router.Operation{Module: alertmanager.ModelName, Entity: entity, Action: model.Create},
+			&crud.CreateArgs{Records: []model.Model{rec}}, out, func(err error) { callErr = err })
+		return callErr
 	}
-	if data.Setting, err = m.CreateSetting(alertmanager.AlertChannelSetting{TenantId: tenantID, ChannelId: data.Channel.Id, Key: senderKey, Value: senderValue}); err != nil {
-		return data, fmt.Err("seed: CreateSetting", err)
+	if err := create((&alertmanager.AlertChannel{}).ModelName(), &alertmanager.AlertChannel{Name: ChannelName, Kind: DemoKind, Enabled: true}, &data.Channel); err != nil {
+		return data, fmt.Err("seed: channel", err)
 	}
-	if data.Rule, err = m.CreateRule(alertmanager.AlertRule{TenantId: tenantID, Code: AlertCode, ChannelName: ChannelName, Enabled: true}); err != nil {
-		return data, fmt.Err("seed: CreateRule", err)
+	if err := create((&alertmanager.AlertChannelSetting{}).ModelName(), &alertmanager.AlertChannelSetting{ChannelId: data.Channel.Id, Key: senderKey, Value: senderValue}, &data.Setting); err != nil {
+		return data, fmt.Err("seed: setting", err)
 	}
-	if data.Assignment, err = m.CreateAssignment(alertmanager.AlertAssignment{TenantId: tenantID, Scope: ScopeName, Name: "Ana Pérez", Email: "ana@example.com", IsActive: true}); err != nil {
-		return data, fmt.Err("seed: CreateAssignment", err)
+	if err := create((&alertmanager.AlertRule{}).ModelName(), &alertmanager.AlertRule{Code: AlertCode, ChannelName: ChannelName, Enabled: true}, &data.Rule); err != nil {
+		return data, fmt.Err("seed: rule", err)
+	}
+	if err := create((&alertmanager.AlertAssignment{}).ModelName(), &alertmanager.AlertAssignment{Scope: ScopeName, Name: "Ana Pérez", Email: "ana@example.com", IsActive: true}, &data.Assignment); err != nil {
+		return data, fmt.Err("seed: assignment", err)
 	}
 	return data, nil
 }

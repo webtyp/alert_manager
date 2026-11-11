@@ -1,6 +1,7 @@
 package alertmanager
 
 import (
+	"slices"
 	"sync"
 
 	"webtyp.com/crud"
@@ -531,10 +532,75 @@ func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, erro
 	return out, nil
 }
 
+// Health reporta lo que las automatizaciones del inquilino no pueden hacer: el problema de configuración del último Reload y el último
+// fallo de la tubería (ambos "" cuando todo está bien), la cantidad de avisos abiertos y de entregas fallidas.
+//
+//	Ejemplo: `salud, err := modulo.Health(args)`
 func (m *Module) Health(a TenantArgs) (Health, error) {
-	return Health{}, nil
+	var open, failed int64
+	err := m.store.ReadAll(func() model.Model { return &AlertRecord{} }, crud.Query{Limit: crud.MaxPage}, func(rec model.Model) {
+		if rec.(*AlertRecord).ResolvedAt == 0 {
+			open++
+		}
+	})
+	if err != nil {
+		return Health{}, err
+	}
+	err = m.store.ReadAll(func() model.Model { return &AlertDelivery{} }, crud.Query{Limit: crud.MaxPage}, func(rec model.Model) {
+		if !rec.(*AlertDelivery).Ok {
+			failed++
+		}
+	})
+	if err != nil {
+		return Health{}, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return Health{ConfigError: m.configErr, RuntimeError: m.runtimeErr, OpenAlerts: open, FailedDeliveries: failed}, nil
 }
 
+// Summary cuenta los avisos abiertos del inquilino por área y nivel, sin ningún texto. Las áreas se ordenan por nombre; un área sin
+// avisos abiertos está ausente.
+//
+//	Ejemplo: `resumen, err := modulo.Summary(args)`
 func (m *Module) Summary(a TenantArgs) ([]ScopeSummary, error) {
-	return nil, nil
+	var out []ScopeSummary
+	err := m.store.ReadAll(func() model.Model { return &AlertRecord{} }, crud.Query{Limit: crud.MaxPage}, func(rec model.Model) {
+		r := rec.(*AlertRecord)
+		if r.ResolvedAt != 0 {
+			return
+		}
+		idx := -1
+		for i := range out {
+			if out[i].Scope == r.Scope {
+				idx = i
+				break
+			}
+		}
+		if idx < 0 {
+			out = append(out, ScopeSummary{Scope: r.Scope})
+			idx = len(out) - 1
+		}
+		switch msgtype.Type(r.Level) {
+		case msgtype.Error:
+			out[idx].Errors++
+		case msgtype.Warning:
+			out[idx].Warnings++
+		default:
+			out[idx].Infos++
+		}
+	})
+	if err != nil {
+		return nil, err
+	}
+	slices.SortFunc(out, func(x, y ScopeSummary) int {
+		if x.Scope < y.Scope {
+			return -1
+		}
+		if x.Scope > y.Scope {
+			return 1
+		}
+		return 0
+	})
+	return out, nil
 }

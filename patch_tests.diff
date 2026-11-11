@@ -1,7 +1,0 @@
-<<<<<<< SEARCH
-import (
-	"webtyp.com/router/loopback"
-=======
-import (
-	"webtyp.com/crud"
->>>>>>> REPLACE
