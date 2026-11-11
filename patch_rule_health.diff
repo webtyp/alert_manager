@@ -1,0 +1,19 @@
+<<<<<<< SEARCH
+func (p *Health) Read(a crud.CurrentUser, filter *Health, args crud.ReadArgs, m *Module) (model.ModelSlice, error) {
+	h, err := m.Health(TenantArgs{TenantId: a.TenantID})
+	if err != nil {
+		return nil, err
+	}
+	slice := HealthList{&h}
+	return &slice, nil
+}
+=======
+func (p *Health) Read(a crud.CurrentUser, filter *Health, args crud.ReadArgs, m *Module) (model.ModelSlice, error) {
+	h, err := m.Health(TenantArgs{TenantId: a.TenantId})
+	if err != nil {
+		return nil, err
+	}
+	slice := HealthList{&h}
+	return &slice, nil
+}
+>>>>>>> REPLACE

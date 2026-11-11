@@ -1,0 +1,65 @@
+<<<<<<< SEARCH
+func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
+	var list []AlertChannel
+	err := m.store.ReadAll(&list, crud.Eq("tenant_id", a.TenantId), crud.ReadArgs{})
+	return list, err
+}
+
+func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error) {
+	var list []AlertChannelSetting
+	conds := []crud.Condition{crud.Eq("tenant_id", a.TenantId)}
+	if a.ChannelId != "" {
+		conds = append(conds, crud.Eq("channel_id", a.ChannelId))
+	}
+	err := m.store.ReadAll(&list, crud.And(conds...), crud.ReadArgs{})
+	return list, err
+}
+
+func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
+	var list []AlertRule
+	err := m.store.ReadAll(&list, crud.Eq("tenant_id", a.TenantId), crud.ReadArgs{})
+	return list, err
+}
+
+func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, error) {
+	var list []AlertAssignment
+	conds := []crud.Condition{crud.Eq("tenant_id", a.TenantId)}
+	if a.Scope != "" {
+		conds = append(conds, crud.Eq("scope", a.Scope))
+	}
+	err := m.store.ReadAll(&list, crud.And(conds...), crud.ReadArgs{})
+	return list, err
+}
+=======
+func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
+	var list []AlertChannel
+	err := m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(a.TenantId).ReadAll(&list)
+	return list, err
+}
+
+func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error) {
+	var list []AlertChannelSetting
+	qb := m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(a.TenantId)
+	if a.ChannelId != "" {
+		qb = qb.Where(AlertChannelSetting_.ChannelId).Eq(a.ChannelId)
+	}
+	err := qb.ReadAll(&list)
+	return list, err
+}
+
+func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
+	var list []AlertRule
+	err := m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(a.TenantId).ReadAll(&list)
+	return list, err
+}
+
+func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, error) {
+	var list []AlertAssignment
+	qb := m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(a.TenantId)
+	if a.Scope != "" {
+		qb = qb.Where(AlertAssignment_.Scope).Eq(a.Scope)
+	}
+	err := qb.ReadAll(&list)
+	return list, err
+}
+>>>>>>> REPLACE

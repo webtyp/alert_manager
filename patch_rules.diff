@@ -1,0 +1,130 @@
+<<<<<<< SEARCH
+var AlertChannelModel = model.Definition{
+	Name:  "alert_channel",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+=======
+var AlertChannelModel = model.Definition{
+	Name:  "alert_channel",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Read:   model.HaveNoBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+var AlertChannelSettingModel = model.Definition{
+	Name:  "alert_channel_setting",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+=======
+var AlertChannelSettingModel = model.Definition{
+	Name:  "alert_channel_setting",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Read:   model.HaveNoBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+var AlertRuleModel = model.Definition{
+	Name:  "alert_rule",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+=======
+var AlertRuleModel = model.Definition{
+	Name:  "alert_rule",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Read:   model.HaveNoBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+var AlertAssignmentModel = model.Definition{
+	Name:  "alert_assignment",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+=======
+var AlertAssignmentModel = model.Definition{
+	Name:  "alert_assignment",
+	Allow: model.Create | model.Read | model.Update | model.Delete,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Read:   model.HaveNoBusinessRule,
+		Update: model.AddMyBusinessRule,
+		Delete: model.AddMyBusinessRule,
+	},
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+var AlertRecordModel = model.Definition{
+	Name:  "alert_record",
+	Allow: model.Create | model.Read | model.Update,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Update: model.AddMyBusinessRule,
+	},
+=======
+var AlertRecordModel = model.Definition{
+	Name:  "alert_record",
+	Allow: model.Create | model.Read | model.Update,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Read:   model.HaveNoBusinessRule,
+		Update: model.AddMyBusinessRule,
+	},
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+var AlertChannelReloadModel = model.Definition{
+	Name:  "alert_channel_reload",
+	Allow: model.Create | model.Read,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+	},
+=======
+var AlertChannelReloadModel = model.Definition{
+	Name:  "alert_channel_reload",
+	Allow: model.Create | model.Read,
+	Rules: model.Rules{
+		Create: model.AddMyBusinessRule,
+		Read:   model.HaveNoBusinessRule,
+	},
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+var AlertDeliveryModel = model.Definition{
+	Name:  "alert_delivery",
+	Allow: model.Read | model.Update,
+	Rules: model.Rules{
+		Update: model.AddMyBusinessRule,
+	},
+=======
+var AlertDeliveryModel = model.Definition{
+	Name:  "alert_delivery",
+	Allow: model.Read | model.Update,
+	Rules: model.Rules{
+		Read:   model.HaveNoBusinessRule,
+		Update: model.AddMyBusinessRule,
+	},
+>>>>>>> REPLACE

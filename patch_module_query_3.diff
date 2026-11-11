@@ -1,0 +1,115 @@
+<<<<<<< SEARCH
+// assigneesOf devuelve las personas activas asignadas a un área.
+func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
+	all, err := ReadAllAlertAssignment(m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(tenantId).Where(AlertAssignment_.Scope).Eq(scope))
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertAssignment
+	for _, p := range all {
+		if p.IsActive {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+=======
+// assigneesOf devuelve las personas activas asignadas a un área.
+func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
+	all, err := ReadAllAlertAssignment(m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(tenantId).Where(AlertAssignment_.Scope).Eq(scope))
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertAssignment
+	for _, p := range all {
+		if p.IsActive {
+			out = append(out, *p)
+		}
+	}
+	return out, nil
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
+	return ReadAllAlertChannel(m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(a.TenantId))
+}
+=======
+func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
+	list, err := ReadAllAlertChannel(m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(a.TenantId))
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertChannel
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error) {
+	qb := m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(a.TenantId)
+	if a.ChannelId != "" {
+		qb = qb.Where(AlertChannelSetting_.ChannelId).Eq(a.ChannelId)
+	}
+	return ReadAllAlertChannelSetting(qb)
+}
+=======
+func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error) {
+	qb := m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(a.TenantId)
+	if a.ChannelId != "" {
+		qb = qb.Where(AlertChannelSetting_.ChannelId).Eq(a.ChannelId)
+	}
+	list, err := ReadAllAlertChannelSetting(qb)
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertChannelSetting
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
+	return ReadAllAlertRule(m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(a.TenantId))
+}
+=======
+func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
+	list, err := ReadAllAlertRule(m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(a.TenantId))
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertRule
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, error) {
+	qb := m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(a.TenantId)
+	if a.Scope != "" {
+		qb = qb.Where(AlertAssignment_.Scope).Eq(a.Scope)
+	}
+	return ReadAllAlertAssignment(qb)
+}
+=======
+func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, error) {
+	qb := m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(a.TenantId)
+	if a.Scope != "" {
+		qb = qb.Where(AlertAssignment_.Scope).Eq(a.Scope)
+	}
+	list, err := ReadAllAlertAssignment(qb)
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertAssignment
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+>>>>>>> REPLACE

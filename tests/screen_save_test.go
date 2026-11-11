@@ -4,7 +4,7 @@ import (
 	"testing"
 	"webtyp.com/model"
 	"webtyp.com/router"
-	"webtyp.com/router/loopback"
+	"webtyp.com/crud"
 	"webtyp.com/view"
 	alertmanager "github.com/veltylabs/alert_manager"
 )
@@ -16,7 +16,7 @@ type recordItem interface {
 
 func TestScreenSaveAndDelete(t *testing.T) {
 	r := newRig(t, nil)
-	var caller router.Caller = loopback.WithTenant(testTenant, r.m)
+	var caller router.Caller = crud.LoopbackActingAs(testTenant, r.m)
 	caller = view.NewRecords().Caller(caller)
 
 	tests := []struct {

@@ -5,7 +5,7 @@ import (
 
 	alertmanager "github.com/veltylabs/alert_manager"
 	"webtyp.com/model"
-	"webtyp.com/router/loopback"
+	"webtyp.com/crud"
 	"webtyp.com/view"
 )
 
@@ -172,7 +172,7 @@ func TestChannels_ListAcceptsListArgs(t *testing.T) {
 	r.channel("C_push", true)
 
 	ops := alertmanager.ModelName + "." + alertmanager.OpListChannels
-	caller := view.NewRecords().Caller(loopback.WithTenant(testTenant, r.m))
+	caller := view.NewRecords().Caller(crud.LoopbackActingAs(testTenant, r.m))
 
 	// test limit
 	var req view.ListArgs

@@ -1,0 +1,100 @@
+<<<<<<< SEARCH
+// checkChannel: el nombre es único en el inquilino.
+func (m *Module) checkChannel(db *orm.DB, c *AlertChannel, existing *AlertChannel) error {
+	if existing != nil && existing.Name == c.Name {
+		return nil
+	}
+	var proxy AlertChannel
+	qb := db.Query(&proxy).Where(AlertChannel_.Name).Eq(c.Name).Where(AlertChannel_.TenantId).Eq(c.TenantId)
+	if _, err := ReadOneAlertChannel(qb, &proxy); err == nil {
+		return ErrChannelNameExists
+	} else if !orm.IsNotFound(err) {
+		return err
+	}
+	return nil
+}
+
+// checkSetting: el canal existe en el inquilino y la clave es única en el canal.
+func (m *Module) checkSetting(db *orm.DB, s *AlertChannelSetting, existing *AlertChannelSetting) error {
+	if _, err := getChannel(db, s.TenantId, s.ChannelId); err != nil {
+		return err
+	}
+	if existing != nil && existing.Key == s.Key && existing.ChannelId == s.ChannelId {
+		return nil
+	}
+	var proxy AlertChannelSetting
+	qb := db.Query(&proxy).Where(AlertChannelSetting_.ChannelId).Eq(s.ChannelId).Where(AlertChannelSetting_.Key).Eq(s.Key).Where(AlertChannelSetting_.TenantId).Eq(s.TenantId)
+	if _, err := ReadOneAlertChannelSetting(qb, &proxy); err == nil {
+		return ErrSettingKeyExists
+	} else if !orm.IsNotFound(err) {
+		return err
+	}
+	return nil
+}
+
+// checkRule: una regla por (código, nombre_canal) en el inquilino.
+func (m *Module) checkRule(db *orm.DB, r *AlertRule, existing *AlertRule) error {
+	if existing != nil && existing.Code == r.Code && existing.ChannelName == r.ChannelName {
+		return nil
+	}
+	var proxy AlertRule
+	qb := db.Query(&proxy).Where(AlertRule_.Code).Eq(r.Code).Where(AlertRule_.ChannelName).Eq(r.ChannelName).Where(AlertRule_.TenantId).Eq(r.TenantId)
+	if _, err := ReadOneAlertRule(qb, &proxy); err == nil {
+		return ErrRuleExists
+	} else if !orm.IsNotFound(err) {
+		return err
+	}
+	return nil
+}
+
+// checkAssignment: una persona a notificar tiene al menos una dirección.
+func (m *Module) checkAssignment(db *orm.DB, a *AlertAssignment, existing *AlertAssignment) error {
+=======
+// checkChannel: el nombre es único en el inquilino.
+func (m *Module) checkChannel(tx crud.Tx, c *AlertChannel, existing *AlertChannel) error {
+	if existing != nil && existing.Name == c.Name {
+		return nil
+	}
+	var proxy AlertChannel
+	err := m.store.ReadOne(&proxy, crud.And(crud.Eq("name", c.Name), crud.Eq("tenant_id", c.TenantId)), crud.ReadArgs{})
+	if err == nil {
+		return ErrChannelNameExists
+	} else if !crud.IsNotFound(err) {
+		return err
+	}
+	return nil
+}
+
+// checkSetting: el canal existe en el inquilino y la clave es única en el canal.
+func (m *Module) checkSetting(tx crud.Tx, s *AlertChannelSetting, existing *AlertChannelSetting) error {
+	if existing != nil && existing.Key == s.Key && existing.ChannelId == s.ChannelId {
+		return nil
+	}
+	var proxy AlertChannelSetting
+	err := m.store.ReadOne(&proxy, crud.And(crud.Eq("channel_id", s.ChannelId), crud.Eq("key", s.Key), crud.Eq("tenant_id", s.TenantId)), crud.ReadArgs{})
+	if err == nil {
+		return ErrSettingKeyExists
+	} else if !crud.IsNotFound(err) {
+		return err
+	}
+	return nil
+}
+
+// checkRule: una regla por (código, nombre_canal) en el inquilino.
+func (m *Module) checkRule(tx crud.Tx, r *AlertRule, existing *AlertRule) error {
+	if existing != nil && existing.Code == r.Code && existing.ChannelName == r.ChannelName {
+		return nil
+	}
+	var proxy AlertRule
+	err := m.store.ReadOne(&proxy, crud.And(crud.Eq("code", r.Code), crud.Eq("channel_name", r.ChannelName), crud.Eq("tenant_id", r.TenantId)), crud.ReadArgs{})
+	if err == nil {
+		return ErrRuleExists
+	} else if !crud.IsNotFound(err) {
+		return err
+	}
+	return nil
+}
+
+// checkAssignment: una persona a notificar tiene al menos una dirección.
+func (m *Module) checkAssignment(tx crud.Tx, a *AlertAssignment, existing *AlertAssignment) error {
+>>>>>>> REPLACE

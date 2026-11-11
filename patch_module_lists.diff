@@ -1,0 +1,53 @@
+<<<<<<< SEARCH
+// channelConfigs recupera y agrupa los canales y sus configuraciones.
+func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
+	channels, err := m.ListChannels(ListChannelsArgs{TenantId: tenantId})
+	if err != nil {
+		return nil, err
+	}
+	settings, err := m.ListSettings(ListSettingsArgs{TenantId: tenantId})
+	if err != nil {
+		return nil, err
+	}
+=======
+// channelConfigs recupera y agrupa los canales y sus configuraciones.
+func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
+	var channels []AlertChannel
+	if err := m.store.ReadAll(&channels, crud.Eq("tenant_id", tenantId), crud.ReadArgs{}); err != nil {
+		return nil, err
+	}
+	var settings []AlertChannelSetting
+	if err := m.store.ReadAll(&settings, crud.Eq("tenant_id", tenantId), crud.ReadArgs{}); err != nil {
+		return nil, err
+	}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+// automations agrupa las reglas habilitadas del inquilino por código de aviso: un notify.Automation por código.
+func (m *Module) automations(tenantId string) ([]notify.Automation, error) {
+	rules, err := m.ListRules(ListRulesArgs{TenantId: tenantId})
+	if err != nil {
+		return nil, err
+	}
+=======
+// automations agrupa las reglas habilitadas del inquilino por código de aviso: un notify.Automation por código.
+func (m *Module) automations(tenantId string) ([]notify.Automation, error) {
+	var rules []AlertRule
+	if err := m.store.ReadAll(&rules, crud.Eq("tenant_id", tenantId), crud.ReadArgs{}); err != nil {
+		return nil, err
+	}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+// assigneesOf devuelve las personas activas asignadas a un área.
+func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
+	all, err := m.ListAssignments(ListAssignmentsArgs{TenantId: tenantId, Scope: scope})
+	if err != nil {
+		return nil, err
+	}
+=======
+// assigneesOf devuelve las personas activas asignadas a un área.
+func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
+	var all []AlertAssignment
+	if err := m.store.ReadAll(&all, crud.And(crud.Eq("tenant_id", tenantId), crud.Eq("scope", scope)), crud.ReadArgs{}); err != nil {
+		return nil, err
+	}
+>>>>>>> REPLACE
