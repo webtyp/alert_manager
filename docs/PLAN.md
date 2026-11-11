@@ -2,8 +2,6 @@
 PLAN: "refactor!: alert_manager on the crud-by-declaration framework — Allow, Rules and ExternalCalls in definition.go, persistence by crud, only domain rules in rule files"
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
-SESSION: 7417077285056845398
 ---
 
 > Read AGENTS.md at the repo root before any change.
@@ -122,9 +120,10 @@ A read model is a `model.Definition` **without** `DB:` marks, with `Allow: model
 
 | Stage | File |
 |---|---|
+| 5 — browser side (`ui/`, `view.go`, demo `web/browser/main.go` recreated: Jules deleted it; copy the shape of `../pharmacy_manager/web/browser/main.go` as the stage file says) | [PLAN_STAGE_5_browser_side.md](PLAN_STAGE_5_browser_side.md) |
 | 6 — tests (`tests/`, through `crud.LoopbackActingAsWithQueue(nil, "u1", &callQueue{}, mod)`; rows in `docs/TESTS.md`) | [PLAN_STAGE_6_tests.md](PLAN_STAGE_6_tests.md) |
 | 7 — translations and documentation (Spanish, veltylabs) | [PLAN_STAGE_7_translations_and_documentati.md](PLAN_STAGE_7_translations_and_documentati.md) |
 
 ## Delivery check (part 2 of 2)
 
-Part 1 is already merged: `git pull` first. Stages 1–5 are DONE; do only the stages of this plan's table. `gotest` passes on every destination, `langc sync .` is clean, every test row exists in `docs/TESTS.md`. Submit as soon as it is green (git add -A; `git diff --stat main` lists the stage files).
+Part 1 is already merged: `git pull` first. Stages 1–4 are DONE (the root module compiles; `view.go` already uses `view.Ops{Module, Page}`; the old tests were deleted because they called removed methods, and `docs/TESTS.md` does not exist yet: create it with the header `| Test | Rule |`); do only the stages of this plan's table. `gotest` passes on every destination, `langc sync .` is clean, every test row exists in `docs/TESTS.md`. Submit as soon as it is green (git add -A; `git diff --stat main` lists the stage files).
