@@ -6,6 +6,7 @@ import (
 
 	"webtyp.com/ddl"
 	"webtyp.com/model"
+	"webtyp.com/storage"
 
 	alertmanager "github.com/veltylabs/alert_manager"
 	"github.com/veltylabs/alert_manager/migrate"
@@ -25,7 +26,7 @@ type tableColumns struct {
 
 var errIntrospect = errors.New("introspection failed")
 
-func (c *migrateConn) Exec(string, ...any) error { return nil }
+func (c *migrateConn) Exec(string, ...any) (storage.Result, error) { return nil, nil }
 
 func (c *migrateConn) TableColumns(table string) ([]string, error) {
 	if table == c.failTable {

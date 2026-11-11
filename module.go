@@ -1,8 +1,10 @@
 package alertmanager
 
 import (
+	"slices"
 	"sync"
 
+	"webtyp.com/crud"
 	"webtyp.com/events"
 	"webtyp.com/fmt"
 	"webtyp.com/model"
@@ -25,6 +27,7 @@ type Deps struct {
 // configured. The CRUD operations take the tenant as an argument like every module's; the pipeline, which has no caller, uses Deps.TenantID.
 type Module struct {
 	db      *orm.DB
+	store   *orm.Store
 	ids     model.IDGenerator
 	reg     *notify.Registry
 	secrets notify.SecretResolver
@@ -50,10 +53,6 @@ func New(db *orm.DB, deps Deps) (*Module, error) {
 	}
 	return &Module{db: db, ids: deps.IDs, reg: deps.Registry, secrets: secrets, sub: deps.Subscriber, tenant: deps.TenantID}, nil
 }
-
-//
-//	Ejemplo: `nombre := modulo.ModelName()`
-func (m *Module) ModelName() string { return ModelName }
 
 // noSecrets is the resolver used when the app gave none: every secret is missing, and the driver reports it.
 type noSecrets struct{}
@@ -150,11 +149,11 @@ func (m *Module) setRuntimeErr(err error) {
 
 // channelConfigs builds a notify.Config per enabled channel of the tenant, with its settings split into public and secret.
 func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
-	channels, err := m.ListChannels(ListChannelsArgs{TenantId: tenantId})
+	channels, err := ReadAllAlertChannel(m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(tenantId))
 	if err != nil {
 		return nil, err
 	}
-	settings, err := m.ListSettings(ListSettingsArgs{TenantId: tenantId})
+	settings, err := ReadAllAlertChannelSetting(m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(tenantId))
 	if err != nil {
 		return nil, err
 	}
@@ -179,7 +178,7 @@ func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
 
 // automations agrupa las reglas habilitadas del inquilino por código de aviso: un notify.Automation por código.
 func (m *Module) automations(tenantId string) ([]notify.Automation, error) {
-	rules, err := m.ListRules(ListRulesArgs{TenantId: tenantId})
+	rules, err := ReadAllAlertRule(m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(tenantId))
 	if err != nil {
 		return nil, err
 	}
@@ -285,14 +284,14 @@ func (m *Module) channelsFor(tenantId, code string) ([]string, error) {
 
 // assigneesOf devuelve las personas activas asignadas a un área.
 func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
-	all, err := m.ListAssignments(ListAssignmentsArgs{TenantId: tenantId, Scope: scope})
+	all, err := ReadAllAlertAssignment(m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(tenantId).Where(AlertAssignment_.Scope).Eq(scope))
 	if err != nil {
 		return nil, err
 	}
 	var out []AlertAssignment
 	for _, p := range all {
 		if p.IsActive {
-			out = append(out, p)
+			out = append(out, *p)
 		}
 	}
 	return out, nil
@@ -301,12 +300,12 @@ func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) 
 // ---- las reglas de cada entidad que las restricciones de campo no pueden expresar ----
 
 // checkChannel: el nombre es único en el inquilino.
-func (m *Module) checkChannel(db *orm.DB, c *AlertChannel, existing *AlertChannel) error {
+func (m *Module) checkChannel(tx crud.Tx, c *AlertChannel, existing *AlertChannel) error {
 	if existing != nil && existing.Name == c.Name {
 		return nil
 	}
 	var proxy AlertChannel
-	qb := db.Query(&proxy).Where(AlertChannel_.Name).Eq(c.Name).Where(AlertChannel_.TenantId).Eq(c.TenantId)
+	qb := m.db.Query(&proxy).Where(AlertChannel_.Name).Eq(c.Name).Where(AlertChannel_.TenantId).Eq(c.TenantId)
 	if _, err := ReadOneAlertChannel(qb, &proxy); err == nil {
 		return ErrChannelNameExists
 	} else if !orm.IsNotFound(err) {
@@ -316,15 +315,12 @@ func (m *Module) checkChannel(db *orm.DB, c *AlertChannel, existing *AlertChanne
 }
 
 // checkSetting: el canal existe en el inquilino y la clave es única en el canal.
-func (m *Module) checkSetting(db *orm.DB, s *AlertChannelSetting, existing *AlertChannelSetting) error {
-	if _, err := getChannel(db, s.TenantId, s.ChannelId); err != nil {
-		return err
-	}
+func (m *Module) checkSetting(tx crud.Tx, s *AlertChannelSetting, existing *AlertChannelSetting) error {
 	if existing != nil && existing.Key == s.Key && existing.ChannelId == s.ChannelId {
 		return nil
 	}
 	var proxy AlertChannelSetting
-	qb := db.Query(&proxy).Where(AlertChannelSetting_.ChannelId).Eq(s.ChannelId).Where(AlertChannelSetting_.Key).Eq(s.Key).Where(AlertChannelSetting_.TenantId).Eq(s.TenantId)
+	qb := m.db.Query(&proxy).Where(AlertChannelSetting_.ChannelId).Eq(s.ChannelId).Where(AlertChannelSetting_.Key).Eq(s.Key).Where(AlertChannelSetting_.TenantId).Eq(s.TenantId)
 	if _, err := ReadOneAlertChannelSetting(qb, &proxy); err == nil {
 		return ErrSettingKeyExists
 	} else if !orm.IsNotFound(err) {
@@ -334,12 +330,12 @@ func (m *Module) checkSetting(db *orm.DB, s *AlertChannelSetting, existing *Aler
 }
 
 // checkRule: una regla por (código, nombre_canal) en el inquilino.
-func (m *Module) checkRule(db *orm.DB, r *AlertRule, existing *AlertRule) error {
+func (m *Module) checkRule(tx crud.Tx, r *AlertRule, existing *AlertRule) error {
 	if existing != nil && existing.Code == r.Code && existing.ChannelName == r.ChannelName {
 		return nil
 	}
 	var proxy AlertRule
-	qb := db.Query(&proxy).Where(AlertRule_.Code).Eq(r.Code).Where(AlertRule_.ChannelName).Eq(r.ChannelName).Where(AlertRule_.TenantId).Eq(r.TenantId)
+	qb := m.db.Query(&proxy).Where(AlertRule_.Code).Eq(r.Code).Where(AlertRule_.ChannelName).Eq(r.ChannelName).Where(AlertRule_.TenantId).Eq(r.TenantId)
 	if _, err := ReadOneAlertRule(qb, &proxy); err == nil {
 		return ErrRuleExists
 	} else if !orm.IsNotFound(err) {
@@ -349,7 +345,7 @@ func (m *Module) checkRule(db *orm.DB, r *AlertRule, existing *AlertRule) error 
 }
 
 // checkAssignment: una persona a notificar tiene al menos una dirección.
-func (m *Module) checkAssignment(db *orm.DB, a *AlertAssignment, existing *AlertAssignment) error {
+func (m *Module) checkAssignment(tx crud.Tx, a *AlertAssignment, existing *AlertAssignment) error {
 	if a.Email == "" && a.Phone == "" {
 		return ErrNoAddress
 	}
@@ -478,4 +474,133 @@ func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, e
 		}
 	}
 	return count, nil
+}
+
+func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
+	list, err := ReadAllAlertChannel(m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(a.TenantId))
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertChannel
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+
+func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error) {
+	qb := m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(a.TenantId)
+	if a.ChannelId != "" {
+		qb = qb.Where(AlertChannelSetting_.ChannelId).Eq(a.ChannelId)
+	}
+	list, err := ReadAllAlertChannelSetting(qb)
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertChannelSetting
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+
+func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
+	list, err := ReadAllAlertRule(m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(a.TenantId))
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertRule
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+
+func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, error) {
+	qb := m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(a.TenantId)
+	if a.Scope != "" {
+		qb = qb.Where(AlertAssignment_.Scope).Eq(a.Scope)
+	}
+	list, err := ReadAllAlertAssignment(qb)
+	if err != nil {
+		return nil, err
+	}
+	var out []AlertAssignment
+	for _, x := range list {
+		out = append(out, *x)
+	}
+	return out, nil
+}
+
+// Health reporta lo que las automatizaciones del inquilino no pueden hacer: el problema de configuración del último Reload y el último
+// fallo de la tubería (ambos "" cuando todo está bien), la cantidad de avisos abiertos y de entregas fallidas.
+//
+//	Ejemplo: `salud, err := modulo.Health(args)`
+func (m *Module) Health(a TenantArgs) (Health, error) {
+	var open, failed int64
+	err := m.store.ReadAll(func() model.Model { return &AlertRecord{} }, crud.Query{Limit: crud.MaxPage}, func(rec model.Model) {
+		if rec.(*AlertRecord).ResolvedAt == 0 {
+			open++
+		}
+	})
+	if err != nil {
+		return Health{}, err
+	}
+	err = m.store.ReadAll(func() model.Model { return &AlertDelivery{} }, crud.Query{Limit: crud.MaxPage}, func(rec model.Model) {
+		if !rec.(*AlertDelivery).Ok {
+			failed++
+		}
+	})
+	if err != nil {
+		return Health{}, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return Health{ConfigError: m.configErr, RuntimeError: m.runtimeErr, OpenAlerts: open, FailedDeliveries: failed}, nil
+}
+
+// Summary cuenta los avisos abiertos del inquilino por área y nivel, sin ningún texto. Las áreas se ordenan por nombre; un área sin
+// avisos abiertos está ausente.
+//
+//	Ejemplo: `resumen, err := modulo.Summary(args)`
+func (m *Module) Summary(a TenantArgs) ([]ScopeSummary, error) {
+	var out []ScopeSummary
+	err := m.store.ReadAll(func() model.Model { return &AlertRecord{} }, crud.Query{Limit: crud.MaxPage}, func(rec model.Model) {
+		r := rec.(*AlertRecord)
+		if r.ResolvedAt != 0 {
+			return
+		}
+		idx := -1
+		for i := range out {
+			if out[i].Scope == r.Scope {
+				idx = i
+				break
+			}
+		}
+		if idx < 0 {
+			out = append(out, ScopeSummary{Scope: r.Scope})
+			idx = len(out) - 1
+		}
+		switch msgtype.Type(r.Level) {
+		case msgtype.Error:
+			out[idx].Errors++
+		case msgtype.Warning:
+			out[idx].Warnings++
+		default:
+			out[idx].Infos++
+		}
+	})
+	if err != nil {
+		return nil, err
+	}
+	slices.SortFunc(out, func(x, y ScopeSummary) int {
+		if x.Scope < y.Scope {
+			return -1
+		}
+		if x.Scope > y.Scope {
+			return 1
+		}
+		return 0
+	})
+	return out, nil
 }

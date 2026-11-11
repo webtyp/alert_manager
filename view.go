@@ -21,8 +21,8 @@ const (
 //	Ejemplo: `vista := alertmanager.NewChannelView(caller)`
 func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListChannels, Save: OpUpsertChannel, Update: OpUpdateChannel, Delete: OpDeleteChannel, Page: view.Page{First: view.All}},
-		func() model.ModelSlice { return &AlertChannelList{} })
+		view.Ops{Module: ModelName, Page: view.Page{First: view.All}},
+		func() model.TableSlice { return &AlertChannelList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleChannels)}, opts...)
 	return view.New(b, &AlertChannel{}, allOpts...)
 }
@@ -32,8 +32,8 @@ func NewChannelView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewSettingView(caller)`
 func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListSettings, Save: OpUpsertSetting, Update: OpUpdateSetting, Delete: OpDeleteSetting, Page: view.Page{First: view.All}},
-		func() model.ModelSlice { return &AlertChannelSettingList{} })
+		view.Ops{Module: ModelName, Page: view.Page{First: view.All}},
+		func() model.TableSlice { return &AlertChannelSettingList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleSettings)}, opts...)
 	return view.New(b, &AlertChannelSetting{}, allOpts...)
 }
@@ -43,8 +43,8 @@ func NewSettingView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewRuleView(caller)`
 func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListRules, Save: OpUpsertRule, Update: OpUpdateRule, Delete: OpDeleteRule, Page: view.Page{First: view.All}},
-		func() model.ModelSlice { return &AlertRuleList{} })
+		view.Ops{Module: ModelName, Page: view.Page{First: view.All}},
+		func() model.TableSlice { return &AlertRuleList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleRules)}, opts...)
 	return view.New(b, &AlertRule{}, allOpts...)
 }
@@ -54,28 +54,19 @@ func NewRuleView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewAssignmentView(caller)`
 func NewAssignmentView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListAssignments, Save: OpUpsertAssignment, Update: OpUpdateAssignment, Delete: OpDeleteAssignment, Page: view.Page{First: view.All}},
-		func() model.ModelSlice { return &AlertAssignmentList{} })
+		view.Ops{Module: ModelName, Page: view.Page{First: view.All}},
+		func() model.TableSlice { return &AlertAssignmentList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleAssignments)}, opts...)
 	return view.New(b, &AlertAssignment{}, allOpts...)
 }
 
-// NewAlertView construye el Presenter de solo lectura de la bandeja. Resolver un aviso es la operación resolve_alert.
+// NewAlertView construye el Presenter de solo lectura de la bandeja. Resolver un aviso es actualizar su campo resolved_at.
 //
 //	Ejemplo: `vista := alertmanager.NewAlertView(caller)`
 func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{
-			Module: ModelName,
-			List: OpListAlerts,
-			Actions: []view.Action{
-				{Op: OpResolveAlert, Label: "Resolve"},
-				{Op: OpMarkAlertSeen, Label: "Mark as seen"},
-				{Op: OpRaiseManualAlert, Label: "Manual alert"},
-			},
-			Page: view.Page{First: 50, Size: 50, More: true},
-		},
-		func() model.ModelSlice { return &AlertRecordList{} })
+		view.Ops{Module: ModelName, Page: view.Page{First: 50, Size: 50, More: true}},
+		func() model.TableSlice { return &AlertRecordList{} })
 	allOpts := append([]view.Option{view.WithTitle("Bandeja")}, opts...)
 	return view.New(b, &AlertRecord{}, allOpts...)
 }
@@ -85,8 +76,8 @@ func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 //	Ejemplo: `vista := alertmanager.NewDeliveryView(caller)`
 func NewDeliveryView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
-		view.Ops{Module: ModelName, List: OpListDeliveries, Page: view.Page{First: 50, Size: 50, More: true}},
-		func() model.ModelSlice { return &AlertDeliveryList{} })
+		view.Ops{Module: ModelName, Page: view.Page{First: 50, Size: 50, More: true}},
+		func() model.TableSlice { return &AlertDeliveryList{} })
 	allOpts := append([]view.Option{view.WithTitle(titleDeliveries)}, opts...)
 	return view.New(b, &AlertDelivery{}, allOpts...)
 }

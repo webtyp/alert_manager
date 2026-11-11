@@ -5,6 +5,7 @@ package alertmanager
 import (
 	"webtyp.com/model"
 	"webtyp.com/orm"
+	"webtyp.com/crud"
 )
 
 type AlertChannel struct {
@@ -54,6 +55,9 @@ func (s *AlertChannelList) DecodeFields(_ model.FieldReader) {}
 func (m *AlertChannel) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
+
+func (*AlertChannel) Allow() model.Action     { return AlertChannelModel.Allow }
+func (*AlertChannelList) Allow() model.Action { return AlertChannelModel.Allow }
 
 func (m *AlertChannel) Item() model.Item {
 	return model.Item{ID: m.Id, Label: m.Name, Description: m.Kind}
@@ -142,6 +146,9 @@ func (s *AlertChannelSettingList) DecodeFields(_ model.FieldReader) {}
 func (m *AlertChannelSetting) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
+
+func (*AlertChannelSetting) Allow() model.Action     { return AlertChannelSettingModel.Allow }
+func (*AlertChannelSettingList) Allow() model.Action { return AlertChannelSettingModel.Allow }
 
 func (m *AlertChannelSetting) Item() model.Item {
 	return model.Item{ID: m.Id, Label: m.Key, Description: m.Value}
@@ -235,6 +242,9 @@ func (s *AlertRuleList) DecodeFields(_ model.FieldReader) {}
 func (m *AlertRule) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
+
+func (*AlertRule) Allow() model.Action     { return AlertRuleModel.Allow }
+func (*AlertRuleList) Allow() model.Action { return AlertRuleModel.Allow }
 
 func (m *AlertRule) Item() model.Item {
 	return model.Item{ID: m.Id, Label: m.Code, Description: m.ChannelName}
@@ -330,6 +340,9 @@ func (m *AlertAssignment) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (*AlertAssignment) Allow() model.Action     { return AlertAssignmentModel.Allow }
+func (*AlertAssignmentList) Allow() model.Action { return AlertAssignmentModel.Allow }
+
 func (m *AlertAssignment) Item() model.Item {
 	return model.Item{ID: m.Id, Label: m.Name, Description: m.Scope}
 }
@@ -390,6 +403,11 @@ type AlertRecord struct {
 
 func (m *AlertRecord) ModelName() string { return "alert_record" }
 
+// AlertRecordDeliver is the ExternalCall type for alert_record.Deliver.
+type AlertRecordDeliver struct{}
+
+func (AlertRecordDeliver) ModelName() string { return "alert_record.Deliver" }
+
 func (m *AlertRecord) Schema() []model.Field { return AlertRecordModel.Fields }
 
 func (m *AlertRecord) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.Code, &m.Scope, &m.Level, &m.Subject, &m.Body, &m.SourceModule, &m.SourceId, &m.CreatedBy, &m.CreatedAt, &m.ResolvedAt} }
@@ -439,6 +457,9 @@ func (m *AlertRecord) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (*AlertRecord) Allow() model.Action     { return AlertRecordModel.Allow }
+func (*AlertRecordList) Allow() model.Action { return AlertRecordModel.Allow }
+
 func (m *AlertRecord) Item() model.Item {
 	return model.Item{ID: m.Id, Label: m.Subject, Description: model.JoinItem(m.Scope, m.SourceModule)}
 }
@@ -484,6 +505,95 @@ func ReadAllAlertRecord(qb *orm.QB) (AlertRecordList, error) {
 	err := qb.ReadAll(
 		func() model.Model { return &AlertRecord{} },
 		func(m model.Model) { results = append(results, m.(*AlertRecord)) },
+	)
+	return results, err
+}
+
+type AlertChannelReload struct {
+	Id string
+	TenantId string
+	Status string
+	Failure string
+	ActorId string
+	CreatedAt int64
+}
+
+func (m *AlertChannelReload) ModelName() string { return "alert_channel_reload" }
+
+// AlertChannelReloadReload is the ExternalCall type for alert_channel_reload.Reload.
+type AlertChannelReloadReload struct{}
+
+func (AlertChannelReloadReload) ModelName() string { return "alert_channel_reload.Reload" }
+
+func (m *AlertChannelReload) Schema() []model.Field { return AlertChannelReloadModel.Fields }
+
+func (m *AlertChannelReload) Pointers() []any { return []any{&m.Id, &m.TenantId, &m.Status, &m.Failure, &m.ActorId, &m.CreatedAt} }
+
+func (m *AlertChannelReload) IsNil() bool { return m == nil }
+
+func (m *AlertChannelReload) EncodeFields(w model.FieldWriter) {
+	if m.Id != "" { w.String("id", m.Id) }
+	w.String("tenant_id", m.TenantId)
+	w.String("status", m.Status)
+	if m.Failure != "" { w.String("failure", m.Failure) }
+	w.String("actor_id", m.ActorId)
+	w.Int("created_at", m.CreatedAt)
+}
+
+func (m *AlertChannelReload) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
+	if v, ok := r.String("status"); ok { m.Status = v }
+	if v, ok := r.String("failure"); ok { m.Failure = v }
+	if v, ok := r.String("actor_id"); ok { m.ActorId = v }
+	if v, ok := r.Int("created_at"); ok { m.CreatedAt = v }
+}
+
+type AlertChannelReloadList []*AlertChannelReload
+
+func (s *AlertChannelReloadList) Len() int             { return len(*s) }
+func (s *AlertChannelReloadList) At(i int) model.Fielder { return (*s)[i] }
+func (s *AlertChannelReloadList) Append() model.Fielder  { v := &AlertChannelReload{}; *s = append(*s, v); return v }
+func (s *AlertChannelReloadList) IsNil() bool          { return s == nil }
+func (s *AlertChannelReloadList) EncodeFields(_ model.FieldWriter) {}
+func (s *AlertChannelReloadList) DecodeFields(_ model.FieldReader) {}
+
+func (m *AlertChannelReload) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*AlertChannelReload) Allow() model.Action     { return AlertChannelReloadModel.Allow }
+func (*AlertChannelReloadList) Allow() model.Action { return AlertChannelReloadModel.Allow }
+
+var AlertChannelReload_ = struct {
+	Id string
+	TenantId string
+	Status string
+	Failure string
+	ActorId string
+	CreatedAt string
+}{
+	Id: "id",
+	TenantId: "tenant_id",
+	Status: "status",
+	Failure: "failure",
+	ActorId: "actor_id",
+	CreatedAt: "created_at",
+}
+
+func ReadOneAlertChannelReload(qb *orm.QB, model *AlertChannelReload) (*AlertChannelReload, error) {
+	err := qb.ReadOne()
+	if err != nil {
+		return nil, err
+	}
+	return model, nil
+}
+
+func ReadAllAlertChannelReload(qb *orm.QB) (AlertChannelReloadList, error) {
+	var results AlertChannelReloadList
+	err := qb.ReadAll(
+		func() model.Model { return &AlertChannelReload{} },
+		func(m model.Model) { results = append(results, m.(*AlertChannelReload)) },
 	)
 	return results, err
 }
@@ -548,6 +658,9 @@ func (m *AlertDelivery) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (*AlertDelivery) Allow() model.Action     { return AlertDeliveryModel.Allow }
+func (*AlertDeliveryList) Allow() model.Action { return AlertDeliveryModel.Allow }
+
 func (m *AlertDelivery) Item() model.Item {
 	return model.Item{ID: m.Id, Label: m.RecipientName, Description: m.Channel}
 }
@@ -610,6 +723,8 @@ type RaiseManualAlertArgs struct {
 
 func (m *RaiseManualAlertArgs) ModelName() string { return "raise_manual_alert_args" }
 
+func (m *RaiseManualAlertArgs) Wire() bool { return true }
+
 func (m *RaiseManualAlertArgs) Schema() []model.Field { return RaiseManualAlertArgsModel.Fields }
 
 func (m *RaiseManualAlertArgs) Pointers() []any { return []any{&m.TenantId, &m.Scope, &m.Subject, &m.Body, &m.Level, &m.CreatedBy} }
@@ -655,6 +770,8 @@ type MarkAlertSeenArgs struct {
 
 func (m *MarkAlertSeenArgs) ModelName() string { return "mark_alert_seen_args" }
 
+func (m *MarkAlertSeenArgs) Wire() bool { return true }
+
 func (m *MarkAlertSeenArgs) Schema() []model.Field { return MarkAlertSeenArgsModel.Fields }
 
 func (m *MarkAlertSeenArgs) Pointers() []any { return []any{&m.TenantId, &m.AlertId, &m.RecipientId} }
@@ -693,6 +810,8 @@ type UnseenCountArgs struct {
 }
 
 func (m *UnseenCountArgs) ModelName() string { return "unseen_count_args" }
+
+func (m *UnseenCountArgs) Wire() bool { return true }
 
 func (m *UnseenCountArgs) Schema() []model.Field { return UnseenCountArgsModel.Fields }
 
@@ -758,11 +877,16 @@ func (m *UnseenCountResult) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (*UnseenCountResult) Allow() model.Action     { return UnseenCountResultModel.Allow }
+func (*UnseenCountResultList) Allow() model.Action { return UnseenCountResultModel.Allow }
+
 type ListChannelsArgs struct {
 	TenantId string
 }
 
 func (m *ListChannelsArgs) ModelName() string { return "list_channels_args" }
+
+func (m *ListChannelsArgs) Wire() bool { return true }
 
 func (m *ListChannelsArgs) Schema() []model.Field { return ListChannelsArgsModel.Fields }
 
@@ -797,6 +921,8 @@ type ListSettingsArgs struct {
 }
 
 func (m *ListSettingsArgs) ModelName() string { return "list_settings_args" }
+
+func (m *ListSettingsArgs) Wire() bool { return true }
 
 func (m *ListSettingsArgs) Schema() []model.Field { return ListSettingsArgsModel.Fields }
 
@@ -833,6 +959,8 @@ type ListRulesArgs struct {
 
 func (m *ListRulesArgs) ModelName() string { return "list_rules_args" }
 
+func (m *ListRulesArgs) Wire() bool { return true }
+
 func (m *ListRulesArgs) Schema() []model.Field { return ListRulesArgsModel.Fields }
 
 func (m *ListRulesArgs) Pointers() []any { return []any{&m.TenantId} }
@@ -866,6 +994,8 @@ type ListAssignmentsArgs struct {
 }
 
 func (m *ListAssignmentsArgs) ModelName() string { return "list_assignments_args" }
+
+func (m *ListAssignmentsArgs) Wire() bool { return true }
 
 func (m *ListAssignmentsArgs) Schema() []model.Field { return ListAssignmentsArgsModel.Fields }
 
@@ -904,6 +1034,8 @@ type ListAlertsArgs struct {
 }
 
 func (m *ListAlertsArgs) ModelName() string { return "list_alerts_args" }
+
+func (m *ListAlertsArgs) Wire() bool { return true }
 
 func (m *ListAlertsArgs) Schema() []model.Field { return ListAlertsArgsModel.Fields }
 
@@ -947,6 +1079,8 @@ type ListDeliveriesArgs struct {
 
 func (m *ListDeliveriesArgs) ModelName() string { return "list_deliveries_args" }
 
+func (m *ListDeliveriesArgs) Wire() bool { return true }
+
 func (m *ListDeliveriesArgs) Schema() []model.Field { return ListDeliveriesArgsModel.Fields }
 
 func (m *ListDeliveriesArgs) Pointers() []any { return []any{&m.TenantId, &m.AlertId, &m.FailedOnly, &m.Limit} }
@@ -986,6 +1120,8 @@ type TenantArgs struct {
 
 func (m *TenantArgs) ModelName() string { return "tenant_args" }
 
+func (m *TenantArgs) Wire() bool { return true }
+
 func (m *TenantArgs) Schema() []model.Field { return TenantArgsModel.Fields }
 
 func (m *TenantArgs) Pointers() []any { return []any{&m.TenantId} }
@@ -1019,6 +1155,8 @@ type IdArgs struct {
 }
 
 func (m *IdArgs) ModelName() string { return "id_args" }
+
+func (m *IdArgs) Wire() bool { return true }
 
 func (m *IdArgs) Schema() []model.Field { return IdArgsModel.Fields }
 
@@ -1056,7 +1194,7 @@ type ScopeSummary struct {
 	Errors int64
 }
 
-func (m *ScopeSummary) ModelName() string { return "scope_summary" }
+func (m *ScopeSummary) ModelName() string { return "alert_summary" }
 
 func (m *ScopeSummary) Schema() []model.Field { return ScopeSummaryModel.Fields }
 
@@ -1091,6 +1229,9 @@ func (m *ScopeSummary) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+func (*ScopeSummary) Allow() model.Action     { return ScopeSummaryModel.Allow }
+func (*ScopeSummaryList) Allow() model.Action { return ScopeSummaryModel.Allow }
+
 type Health struct {
 	ConfigError string
 	RuntimeError string
@@ -1098,7 +1239,7 @@ type Health struct {
 	FailedDeliveries int64
 }
 
-func (m *Health) ModelName() string { return "health" }
+func (m *Health) ModelName() string { return "alert_health" }
 
 func (m *Health) Schema() []model.Field { return HealthModel.Fields }
 
@@ -1131,4 +1272,137 @@ func (s *HealthList) DecodeFields(_ model.FieldReader) {}
 
 func (m *Health) Validate(action byte) error {
 	return model.ValidateFields(action, m)
+}
+
+func (*Health) Allow() model.Action     { return HealthModel.Allow }
+func (*HealthList) Allow() model.Action { return HealthModel.Allow }
+
+// ModelName is the module identity: Definition.Name.
+const ModelName = "alert_manager"
+
+func (m *Module) ModelName() string { return ModelName }
+
+// Definition is the module's declaration (definition.go); crud.Mount compares it with what MountOperations mounted.
+func (m *Module) Definition() model.ModuleDefinition { return Definition }
+
+// MountOperations offers every entity of the module: the actions its model allows, with crud's validation and the rules written in rule_*.go.
+func (m *Module) MountOperations(reg crud.Registry) {
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertChannel{},
+		NewList: func() model.ModelSlice { return &AlertChannelList{} },
+		Store: m.StoreAlertChannel(),
+		Rules: AlertChannelModel.Rules,
+		MFA: AlertChannelModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertChannel).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*AlertChannel).Update(a, tx, old.(*AlertChannel), fields, m)
+		},
+		Delete: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertChannel).Delete(a, tx, m)
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertChannelSetting{},
+		NewList: func() model.ModelSlice { return &AlertChannelSettingList{} },
+		Store: m.StoreAlertChannelSetting(),
+		Rules: AlertChannelSettingModel.Rules,
+		MFA: AlertChannelSettingModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertChannelSetting).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*AlertChannelSetting).Update(a, tx, old.(*AlertChannelSetting), fields, m)
+		},
+		Delete: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertChannelSetting).Delete(a, tx, m)
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertRule{},
+		NewList: func() model.ModelSlice { return &AlertRuleList{} },
+		Store: m.StoreAlertRule(),
+		Rules: AlertRuleModel.Rules,
+		MFA: AlertRuleModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertRule).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*AlertRule).Update(a, tx, old.(*AlertRule), fields, m)
+		},
+		Delete: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertRule).Delete(a, tx, m)
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertAssignment{},
+		NewList: func() model.ModelSlice { return &AlertAssignmentList{} },
+		Store: m.StoreAlertAssignment(),
+		Rules: AlertAssignmentModel.Rules,
+		MFA: AlertAssignmentModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertAssignment).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*AlertAssignment).Update(a, tx, old.(*AlertAssignment), fields, m)
+		},
+		Delete: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertAssignment).Delete(a, tx, m)
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertRecord{},
+		NewList: func() model.ModelSlice { return &AlertRecordList{} },
+		Store: m.StoreAlertRecord(),
+		Rules: AlertRecordModel.Rules,
+		MFA: AlertRecordModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertRecord).Create(a, tx, m)
+		},
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*AlertRecord).Update(a, tx, old.(*AlertRecord), fields, m)
+		},
+		ExternalCalls: AlertRecordModel.ExternalCalls,
+		Calls: map[string]crud.ExternalCallFunc{
+			"Deliver": func(a crud.CurrentUser, rec model.Model, key crud.IdempotencyKey) (crud.FieldsToSave, error) {
+				return rec.(*AlertRecord).Deliver(a, m, key)
+			},
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertChannelReload{},
+		NewList: func() model.ModelSlice { return &AlertChannelReloadList{} },
+		Store: m.StoreAlertChannelReload(),
+		Rules: AlertChannelReloadModel.Rules,
+		MFA: AlertChannelReloadModel.MFA,
+		Create: func(a crud.CurrentUser, tx crud.Tx, rec model.Model) (crud.RuleAnswer, error) {
+			return rec.(*AlertChannelReload).Create(a, tx, m)
+		},
+		ExternalCalls: AlertChannelReloadModel.ExternalCalls,
+		Calls: map[string]crud.ExternalCallFunc{
+			"Reload": func(a crud.CurrentUser, rec model.Model, key crud.IdempotencyKey) (crud.FieldsToSave, error) {
+				return rec.(*AlertChannelReload).Reload(a, m, key)
+			},
+		},
+	})
+	reg.AddStoredEntity(crud.StoredEntity{
+		Model: &AlertDelivery{},
+		NewList: func() model.ModelSlice { return &AlertDeliveryList{} },
+		Store: m.StoreAlertDelivery(),
+		Rules: AlertDeliveryModel.Rules,
+		MFA: AlertDeliveryModel.MFA,
+		Update: func(a crud.CurrentUser, tx crud.Tx, old, next model.Model, fields []string) (crud.RuleAnswer, error) {
+			return next.(*AlertDelivery).Update(a, tx, old.(*AlertDelivery), fields, m)
+		},
+	})
+	reg.AddReadOnlyEntity(&ScopeSummary{}, func() model.Model { return &ScopeSummary{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
+		return (&ScopeSummary{}).Read(a, filter.(*ScopeSummary), args, m)
+	})
+	reg.AddReadOnlyEntity(&Health{}, func() model.Model { return &Health{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
+		return (&Health{}).Read(a, filter.(*Health), args, m)
+	})
+	reg.AddReadOnlyEntity(&UnseenCountResult{}, func() model.Model { return &UnseenCountResult{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
+		return (&UnseenCountResult{}).Read(a, filter.(*UnseenCountResult), args, m)
+	})
 }
