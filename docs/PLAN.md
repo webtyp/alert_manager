@@ -2,8 +2,10 @@
 PLAN: "refactor!: alert_manager on the crud-by-declaration framework — Allow, Rules and ExternalCalls in definition.go, persistence by crud, only domain rules in rule files"
 EXECUTOR: jules
 REVIEWER: none
-STATUS: running
+STATUS: review
 SESSION: 7818987065128360131
+PR: https://github.com/veltylabs/alert_manager/pull/8
+REVIEWED_COMMIT: 86b7686a403a484e6c0efc4dbf20ac730424f0d7
 ---
 
 > Read AGENTS.md at the repo root before any change.
