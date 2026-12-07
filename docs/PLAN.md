@@ -19,16 +19,17 @@ Today 17 operations. Reloading the channel drivers is an action on external syst
 
 Reference implementation of the same migration (read it first, copy its shape): `patient_directory` — `definition.go` (`Definition`, `Allow`, `Rules`), `rule_patient_create.go`/`rule_patient_update.go`/`rule_patient_search.go` (the rules), `store.go`, `readers.go` (signatures kept, bodies on `m.store`).
 
+> **Checked 2026-12-07:** still pending: no `seed.Demo`, tests only `migrate_test.go` and `unseen_test.go`, `langc sync .` reports 65 untranslated keys and 2 reuse warnings (`already exists`, `not found`: drop the `alert:` prefix and rephrase so no phrase repeats, as `clinical_encounter` v0.2.98 did).
+
 ## Tools
 
 ```bash
 go install webtyp.com/devflow/cmd/gotest@latest
 go install webtyp.com/lang/cmd/langc@latest
-go install webtyp.com/definitionc/cmd/definitionc@v0.1.43
-go get webtyp.com/model@v0.2.20 webtyp.com/crud@v0.0.14 webtyp.com/orm@v0.12.33 webtyp.com/storage@v0.2.2 webtyp.com/ddl@v0.0.49 webtyp.com/router@v0.4.22 webtyp.com/definitionc@v0.1.43 webtyp.com/view@v0.6.74 webtyp.com/appkit@v0.2.36 webtyp.com/rpc@v0.2.21 webtyp.com/externalcalls@v0.2.0
+go install webtyp.com/definitionc/cmd/definitionc@latest
 ```
 Remove every `replace` from `go.mod`; `go mod tidy`.
-`definitionc` is installed in `$(go env GOPATH)/bin`, which is not on the PATH of a fresh shell: write `export PATH="$PATH:$(go env GOPATH)/bin"` in the SAME command that runs it. **`definitionc` rewrites `go.mod` to older versions on every run: after EVERY run repeat the `go get` line above and `go mod tidy`.** If a module cannot be fetched, stop and say so in the PR; never write a hash by hand.
+`definitionc` is installed in `$(go env GOPATH)/bin`, which is not on the PATH of a fresh shell: write `export PATH="$PATH:$(go env GOPATH)/bin"` in the SAME command that runs it. Keep the versions already in `go.mod` (2026-12-07: `crud` v0.0.27, `model` v0.2.30, `orm` v0.12.49, `view` v0.6.107); never downgrade them. If a module cannot be fetched, stop and say so in the PR; never write a hash by hand.
 Before any change check, with `go doc`, that these exist: `model.ModuleDefinition`, `model.Rules` (`model.AddMyBusinessRule`, `model.HaveNoBusinessRule`), `model.ExternalCallDefinition`, `crud.CurrentUser`, `crud.RuleAnswer`, `crud.ApplyAndPublish`, `crud.ApplyWithoutPublishing`, `crud.Topic`, `crud.LoopbackActingAsWithQueue`, and that `definitionc` writes a `definition_gen.go` containing `func (m *Module) MountOperations(`. If one is missing, stop and say so in the PR.
 
 ## Lessons of the reference module (`patient_directory`, executed locally)
