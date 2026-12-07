@@ -15,7 +15,7 @@ var AlertChannelModel = model.Definition{
 		Delete: model.AddMyBusinessRule,
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "name", Type: input.Text(), Label: "Name", NotNull: true, Item: model.ItemLabel, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'-', '_'}, Minimum: 1, Maximum: 60}},
 		{Name: "kind", Type: input.Text(), Label: "Kind", NotNull: true, Item: model.ItemDescription, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_'}, Minimum: 1, Maximum: 30}},
@@ -34,7 +34,7 @@ var AlertChannelSettingModel = model.Definition{
 		Delete: model.AddMyBusinessRule,
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "channel_id", Type: model.Text(), Ref: &AlertChannelModel, DB: &model.FieldDB{RefColumn: "id"}, NotNull: true},
 		{Name: "key", Type: input.Text(), Label: "Key", NotNull: true, Item: model.ItemLabel, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 60}},
@@ -54,7 +54,7 @@ var AlertRuleModel = model.Definition{
 		Delete: model.AddMyBusinessRule,
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "code", Type: input.Text(), Label: "Alert code", NotNull: true, Item: model.ItemLabel, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 80}},
 		{Name: "channel_name", Type: input.Text(), Label: "Channel", NotNull: true, Item: model.ItemDescription, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'-', '_'}, Minimum: 1, Maximum: 60}},
@@ -73,7 +73,7 @@ var AlertAssignmentModel = model.Definition{
 		Delete: model.AddMyBusinessRule,
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "scope", Type: input.Text(), Label: "Scope", NotNull: true, Item: model.ItemDescription, Permitted: model.Permitted{Letters: true, Numbers: true, Extra: []rune{'_', '.'}, Minimum: 1, Maximum: 60}},
 		{Name: "recipient_id", Type: model.Text(), OmitEmpty: true},
@@ -97,9 +97,9 @@ var AlertRecordModel = model.Definition{
 		{Name: "Deliver", Mode: model.RetryInBackground, MaxAttempts: 3},
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
-		{Name: "code", Type: model.Text(), NotNull: true},
+		{Name: "code", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "scope", Type: model.Text(), OmitEmpty: true, Item: model.ItemDescription},
 		{Name: "level", Type: model.Int()},
 		{Name: "subject", Type: model.Text(), NotNull: true, Item: model.ItemLabel},
@@ -108,7 +108,7 @@ var AlertRecordModel = model.Definition{
 		{Name: "source_id", Type: model.Text(), OmitEmpty: true},
 		{Name: "created_by", Type: model.Text(), OmitEmpty: true, ServerOnly: true},
 		{Name: "created_at", Type: model.Int(), ServerOnly: true},
-		{Name: "resolved_at", Type: model.Int(), OmitEmpty: true, ServerOnly: true},
+		{Name: "resolved_at", Type: model.Int(), OmitEmpty: true},
 	},
 }
 
@@ -123,7 +123,7 @@ var AlertChannelReloadModel = model.Definition{
 		{Name: "Reload", Mode: model.WaitForReply, MaxWaitSeconds: 5},
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "status", Type: model.Text(), ServerOnly: true},
 		{Name: "failure", Type: model.Text(), OmitEmpty: true, ServerOnly: true},
@@ -140,7 +140,7 @@ var AlertDeliveryModel = model.Definition{
 		Update: model.AddMyBusinessRule,
 	},
 	Fields: model.Fields{
-		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true},
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}, OmitEmpty: true, ServerOnly: true},
 		{Name: "tenant_id", Type: model.Text(), NotNull: true, ServerOnly: true},
 		{Name: "alert_id", Type: model.Text(), Ref: &AlertRecordModel, DB: &model.FieldDB{RefColumn: "id"}, NotNull: true},
 		{Name: "recipient_id", Type: model.Text(), OmitEmpty: true},
@@ -149,20 +149,7 @@ var AlertDeliveryModel = model.Definition{
 		{Name: "ok", Type: model.Bool()},
 		{Name: "failure", Type: model.Text(), OmitEmpty: true, ServerOnly: true},
 		{Name: "created_at", Type: model.Int(), ServerOnly: true},
-		{Name: "seen_at", Type: model.Int(), ServerOnly: true},
-	},
-}
-
-var RaiseManualAlertArgsModel = model.Definition{
-	Name: "raise_manual_alert_args",
-	Wire: true,
-	Fields: model.Fields{
-		{Name: "tenant_id", Type: model.Text(), NotNull: true},
-		{Name: "scope", Type: input.Text(), Label: "Area", NotNull: true},
-		{Name: "subject", Type: input.Text(), Label: "Subject", NotNull: true, Permitted: model.Permitted{Minimum: 1, Maximum: 200}},
-		{Name: "body", Type: input.Textarea(), Label: "Detail", NotNull: true},
-		{Name: "level", Type: input.Number(), Label: "Level"},
-		{Name: "created_by", Type: model.Text(), OmitEmpty: true},
+		{Name: "seen_at", Type: model.Int()},
 	},
 }
 

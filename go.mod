@@ -8,15 +8,16 @@ require (
 	webtyp.com/events v0.1.17
 	webtyp.com/fmt v1.0.5
 	webtyp.com/input v0.2.10
-	webtyp.com/lang v0.1.24
+	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.30
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.22
 	webtyp.com/orm v0.12.49
 	webtyp.com/router v0.5.17
 	webtyp.com/storage v0.2.9
-	webtyp.com/svg v0.3.45
+	webtyp.com/svg v0.3.46
 	webtyp.com/time v0.6.8
+	webtyp.com/unixid v0.3.5
 	webtyp.com/view v0.6.113
 )
 
@@ -25,7 +26,7 @@ require (
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
-	webtyp.com/dom v0.13.35 // indirect
+	webtyp.com/dom v0.13.37 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.3 // indirect

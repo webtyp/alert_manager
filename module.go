@@ -238,20 +238,8 @@ func (m *Module) Handle(a notify.Alert) {
 	if len(channels) == 0 {
 		return // no rule for this code: the alert lives in the inbox only
 	}
-	people, err := m.assigneesOf(tenantId, a.Scope)
-	if err != nil {
+	if err := m.deliver(rec); err != nil {
 		m.setRuntimeErr(err)
-		return
-	}
-	if len(people) == 0 {
-		m.recordDelivery(rec, AlertAssignment{}, "", ErrNoAssignee)
-		return
-	}
-	for _, p := range people {
-		to := notify.Recipient{ID: p.RecipientId, Name: p.Name, Email: p.Email, Phone: p.Phone}
-		for _, r := range m.reg.Deliver(a, to, channels) {
-			m.recordDelivery(rec, p, r.Channel, r.Err)
-		}
 	}
 }
 
@@ -264,7 +252,7 @@ func (m *Module) recordDelivery(rec AlertRecord, p AlertAssignment, channel stri
 		d.Failure = cause.Error()
 	}
 	if err := m.db.Create(&d); err != nil {
-		m.setRuntimeErr(fmt.Err("alert: a delivery could not be recorded:", err))
+		m.setRuntimeErr(fmt.Err("a delivery could not be recorded:", err))
 	}
 }
 
@@ -367,48 +355,33 @@ func (m *Module) beforeChannelDelete(c AlertChannel) error {
 }
 
 
-// RaiseManual emite un aviso manualmente por un usuario, almacenando el aviso y entregándolo a los asignados a su área.
-//
-//	Ejemplo: `aviso, err := modulo.RaiseManual(args)`
-func (m *Module) RaiseManual(cmd RaiseManualAlertArgs) (AlertRecord, error) {
-	if err := cmd.Validate(model.ActionCreate); err != nil {
-		return AlertRecord{}, err
-	}
-	now := int64(time.NowUnix())
-	rec := AlertRecord{
-		Id:        m.ids.NewID(),
-		TenantId:  cmd.TenantId,
-		Code:      "manual_alert",
-		Scope:     cmd.Scope,
-		Level:     cmd.Level,
-		Subject:   cmd.Subject,
-		Body:      cmd.Body,
-		CreatedBy: cmd.CreatedBy,
-		CreatedAt: now,
-	}
-	if err := m.db.Create(&rec); err != nil {
-		return AlertRecord{}, err
-	}
-	channels, err := m.channelsFor(cmd.TenantId, rec.Code)
+// deliver entrega un aviso ya guardado a las personas activas de su área por los canales de su regla, y deja una fila
+// alert_delivery por persona y canal; sin nadie asignado deja una sola fila con ErrNoAssignee.
+func (m *Module) deliver(rec AlertRecord) error {
+	channels, err := m.channelsFor(rec.TenantId, rec.Code)
 	if err != nil {
-		return AlertRecord{}, err
+		return err
 	}
-	people, err := m.assigneesOf(cmd.TenantId, cmd.Scope)
+	people, err := m.assigneesOf(rec.TenantId, rec.Scope)
 	if err != nil {
-		return AlertRecord{}, err
+		return err
 	}
 	if len(people) == 0 {
 		m.recordDelivery(rec, AlertAssignment{}, "", ErrNoAssignee)
-		return rec, nil
+		return nil
 	}
 	a := notify.Alert{Code: rec.Code, Scope: rec.Scope, Level: msgtype.Type(rec.Level), Subject: rec.Subject, Body: rec.Body}
 	for _, p := range people {
 		to := notify.Recipient{ID: p.RecipientId, Name: p.Name, Email: p.Email, Phone: p.Phone}
-		for _, r := range m.reg.Deliver(a, to, channels) {
+		results := m.reg.Deliver(a, to, channels)
+		if len(results) == 0 {
+			m.recordDelivery(rec, p, "", nil) // sin canal: el aviso queda en la bandeja de la persona
+		}
+		for _, r := range results {
 			m.recordDelivery(rec, p, r.Channel, r.Err)
 		}
 	}
-	return rec, nil
+	return nil
 }
 
 // MarkSeen actualiza seen_at en todos los registros AlertDelivery que coinciden con el inquilino, el aviso y el destinatario donde seen_at == 0.

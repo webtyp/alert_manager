@@ -712,56 +712,6 @@ func (m *AlertDelivery) SchemaExt() []model.FieldExt {
 	}
 }
 
-type RaiseManualAlertArgs struct {
-	TenantId string
-	Scope string
-	Subject string
-	Body string
-	Level int64
-	CreatedBy string
-}
-
-func (m *RaiseManualAlertArgs) ModelName() string { return "raise_manual_alert_args" }
-
-func (m *RaiseManualAlertArgs) Wire() bool { return true }
-
-func (m *RaiseManualAlertArgs) Schema() []model.Field { return RaiseManualAlertArgsModel.Fields }
-
-func (m *RaiseManualAlertArgs) Pointers() []any { return []any{&m.TenantId, &m.Scope, &m.Subject, &m.Body, &m.Level, &m.CreatedBy} }
-
-func (m *RaiseManualAlertArgs) IsNil() bool { return m == nil }
-
-func (m *RaiseManualAlertArgs) EncodeFields(w model.FieldWriter) {
-	w.String("tenant_id", m.TenantId)
-	w.String("scope", m.Scope)
-	w.String("subject", m.Subject)
-	w.String("body", m.Body)
-	w.Int("level", m.Level)
-	if m.CreatedBy != "" { w.String("created_by", m.CreatedBy) }
-}
-
-func (m *RaiseManualAlertArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
-	if v, ok := r.String("scope"); ok { m.Scope = v }
-	if v, ok := r.String("subject"); ok { m.Subject = v }
-	if v, ok := r.String("body"); ok { m.Body = v }
-	if v, ok := r.Int("level"); ok { m.Level = v }
-	if v, ok := r.String("created_by"); ok { m.CreatedBy = v }
-}
-
-type RaiseManualAlertArgsList []*RaiseManualAlertArgs
-
-func (s *RaiseManualAlertArgsList) Len() int             { return len(*s) }
-func (s *RaiseManualAlertArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *RaiseManualAlertArgsList) Append() model.Fielder  { v := &RaiseManualAlertArgs{}; *s = append(*s, v); return v }
-func (s *RaiseManualAlertArgsList) IsNil() bool          { return s == nil }
-func (s *RaiseManualAlertArgsList) EncodeFields(_ model.FieldWriter) {}
-func (s *RaiseManualAlertArgsList) DecodeFields(_ model.FieldReader) {}
-
-func (m *RaiseManualAlertArgs) Validate(action byte) error {
-	return model.ValidateFields(action, m)
-}
-
 type MarkAlertSeenArgs struct {
 	TenantId string
 	AlertId string

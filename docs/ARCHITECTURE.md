@@ -12,7 +12,7 @@ El estado de visualización se gestiona a nivel de destinatario en la entidad `A
 
 ## 3. Avisos Manuales (Manual Alerts)
 
-Los usuarios pueden generar avisos manuales mediante la operación `raise_manual_alert`. Estos avisos registran el ID del creador en el campo `created_by` y dejan vacíos los campos de origen (`source_module` e `source_id`). Se distribuyen a los responsables del área (`scope`) especificada, al igual que los avisos automáticos.
+Los usuarios generan avisos manuales creando un `alert_record`; la regla fija `code` = `manual_alert` y la llamada `Deliver` (en segundo plano) los entrega. Estos avisos registran el ID del creador en el campo `created_by` y dejan vacíos los campos de origen (`source_module` e `source_id`). Se distribuyen a los responsables del área (`scope`) especificada, al igual que los avisos automáticos.
 
 ## 4. Bandeja de Entrada Única
 
