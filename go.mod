@@ -3,7 +3,7 @@ module github.com/veltylabs/alert_manager
 go 1.27.4
 
 require (
-	webtyp.com/crud v0.0.24
+	webtyp.com/crud v0.0.26
 	webtyp.com/ddl v0.0.62
 	webtyp.com/events v0.1.16
 	webtyp.com/fmt v1.0.5
@@ -14,6 +14,7 @@ require (
 	webtyp.com/notify v0.2.22
 	webtyp.com/orm v0.12.49
 	webtyp.com/router v0.5.15
+	webtyp.com/storage v0.2.9
 	webtyp.com/svg v0.3.45
 	webtyp.com/time v0.6.8
 	webtyp.com/view v0.6.107
@@ -30,5 +31,4 @@ require (
 	webtyp.com/filetype v0.1.3 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
-	webtyp.com/storage v0.2.9 // indirect
 )
