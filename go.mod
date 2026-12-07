@@ -13,7 +13,7 @@ require (
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.22
 	webtyp.com/orm v0.12.49
-	webtyp.com/router v0.5.15
+	webtyp.com/router v0.5.16
 	webtyp.com/storage v0.2.9
 	webtyp.com/svg v0.3.45
 	webtyp.com/time v0.6.8
