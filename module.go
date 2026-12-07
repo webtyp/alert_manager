@@ -20,7 +20,7 @@ type Deps struct {
 	Registry   *notify.Registry      // required: the app registers its drivers on it; the module loads the stored channels into it and delivers through it
 	Secrets    notify.SecretResolver // optional: reads a secret by name from the destination's secret store; nil = no channel can read a secret
 	Subscriber events.Subscriber     // optional: where alerts come from; nil = Start is not available and alerts are handled only by Handle
-	TenantID   string                // required by Start: the tenant whose channels, rules and people this module instance serves
+	TenantID   string                // required: the tenant whose channels, rules and people this module instance serves
 }
 
 // Module almacena los avisos de UN inquilino por instancia (Deps.TenantID) y los entrega a través de los canales que el inquilino
@@ -47,11 +47,14 @@ func New(db *orm.DB, deps Deps) (*Module, error) {
 	if deps.Registry == nil {
 		return nil, ErrNeedRegistry
 	}
+	if deps.TenantID == "" {
+		return nil, ErrNeedTenant
+	}
 	secrets := deps.Secrets
 	if secrets == nil {
 		secrets = noSecrets{}
 	}
-	return &Module{db: db, ids: deps.IDs, reg: deps.Registry, secrets: secrets, sub: deps.Subscriber, tenant: deps.TenantID}, nil
+	return &Module{db: db, store: orm.TenantStore(db, deps.TenantID, deps.IDs), ids: deps.IDs, reg: deps.Registry, secrets: secrets, sub: deps.Subscriber, tenant: deps.TenantID}, nil
 }
 
 // noSecrets is the resolver used when the app gave none: every secret is missing, and the driver reports it.
@@ -70,9 +73,6 @@ func (noSecrets) Secret(string) (string, error) { return "", ErrNoSecrets }
 func (m *Module) Start() error {
 	if m.sub == nil {
 		return ErrNeedSubscriber
-	}
-	if m.tenant == "" {
-		return ErrNeedTenant
 	}
 	m.mu.Lock()
 	if m.started != nil {

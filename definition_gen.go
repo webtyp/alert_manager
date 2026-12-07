@@ -803,65 +803,27 @@ func (m *MarkAlertSeenArgs) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
-type UnseenCountArgs struct {
-	TenantId string
-	RecipientId string
-	SourceModule string
-}
-
-func (m *UnseenCountArgs) ModelName() string { return "unseen_count_args" }
-
-func (m *UnseenCountArgs) Wire() bool { return true }
-
-func (m *UnseenCountArgs) Schema() []model.Field { return UnseenCountArgsModel.Fields }
-
-func (m *UnseenCountArgs) Pointers() []any { return []any{&m.TenantId, &m.RecipientId, &m.SourceModule} }
-
-func (m *UnseenCountArgs) IsNil() bool { return m == nil }
-
-func (m *UnseenCountArgs) EncodeFields(w model.FieldWriter) {
-	w.String("tenant_id", m.TenantId)
-	w.String("recipient_id", m.RecipientId)
-	if m.SourceModule != "" { w.String("source_module", m.SourceModule) }
-}
-
-func (m *UnseenCountArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("tenant_id"); ok { m.TenantId = v }
-	if v, ok := r.String("recipient_id"); ok { m.RecipientId = v }
-	if v, ok := r.String("source_module"); ok { m.SourceModule = v }
-}
-
-type UnseenCountArgsList []*UnseenCountArgs
-
-func (s *UnseenCountArgsList) Len() int             { return len(*s) }
-func (s *UnseenCountArgsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *UnseenCountArgsList) Append() model.Fielder  { v := &UnseenCountArgs{}; *s = append(*s, v); return v }
-func (s *UnseenCountArgsList) IsNil() bool          { return s == nil }
-func (s *UnseenCountArgsList) EncodeFields(_ model.FieldWriter) {}
-func (s *UnseenCountArgsList) DecodeFields(_ model.FieldReader) {}
-
-func (m *UnseenCountArgs) Validate(action byte) error {
-	return model.ValidateFields(action, m)
-}
-
 type UnseenCountResult struct {
 	Count int64
+	SourceModule string
 }
 
 func (m *UnseenCountResult) ModelName() string { return "unseen_count_result" }
 
 func (m *UnseenCountResult) Schema() []model.Field { return UnseenCountResultModel.Fields }
 
-func (m *UnseenCountResult) Pointers() []any { return []any{&m.Count} }
+func (m *UnseenCountResult) Pointers() []any { return []any{&m.Count, &m.SourceModule} }
 
 func (m *UnseenCountResult) IsNil() bool { return m == nil }
 
 func (m *UnseenCountResult) EncodeFields(w model.FieldWriter) {
 	w.Int("count", m.Count)
+	if m.SourceModule != "" { w.String("source_module", m.SourceModule) }
 }
 
 func (m *UnseenCountResult) DecodeFields(r model.FieldReader) {
 	if v, ok := r.Int("count"); ok { m.Count = v }
+	if v, ok := r.String("source_module"); ok { m.SourceModule = v }
 }
 
 type UnseenCountResultList []*UnseenCountResult

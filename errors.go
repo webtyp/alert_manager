@@ -29,7 +29,7 @@ const (
 
 	ErrNeedIDs        model.Invalid = "alert: Deps.IDs is required"
 	ErrNeedRegistry   model.Invalid = "alert: Deps.Registry is required"
-	ErrNeedTenant     model.Invalid = "alert: Deps.TenantID is required to start"
+	ErrNeedTenant     model.Invalid = "alert: Deps.TenantID is required"
 	ErrNeedSubscriber model.Invalid = "alert: Deps.Subscriber is required to start"
 	ErrStarted        model.Invalid = "alert: the module is already started"
 )

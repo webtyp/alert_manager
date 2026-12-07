@@ -176,16 +176,6 @@ var MarkAlertSeenArgsModel = model.Definition{
 	},
 }
 
-var UnseenCountArgsModel = model.Definition{
-	Name: "unseen_count_args",
-	Wire: true,
-	Fields: model.Fields{
-		{Name: "tenant_id", Type: model.Text(), NotNull: true},
-		{Name: "recipient_id", Type: model.Text(), NotNull: true},
-		{Name: "source_module", Type: model.Text(), OmitEmpty: true},
-	},
-}
-
 var UnseenCountResultModel = model.Definition{
 	Name:  "unseen_count_result",
 	Allow: model.Read,
@@ -194,6 +184,7 @@ var UnseenCountResultModel = model.Definition{
 	},
 	Fields: model.Fields{
 		{Name: "count", Type: model.Int()},
+		{Name: "source_module", Type: model.Text(), OmitEmpty: true}, // filtro: cuenta solo los avisos de ese módulo; vacío cuenta todos
 	},
 }
 
