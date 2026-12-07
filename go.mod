@@ -1,30 +1,34 @@
 module github.com/veltylabs/alert_manager
 
-go 1.26.8
+go 1.27.4
 
 require (
-	webtyp.com/crud v0.0.15
-	webtyp.com/ddl v0.0.59
-	webtyp.com/events v0.1.8
-	webtyp.com/fmt v1.0.3
-	webtyp.com/input v0.1.0
-	webtyp.com/lang v0.1.16
-	webtyp.com/model v0.2.24
-	webtyp.com/msgtype v0.1.0
-	webtyp.com/notify v0.2.13
-	webtyp.com/orm v0.12.34
-	webtyp.com/router v0.5.0
-	webtyp.com/storage v0.2.8
-	webtyp.com/svg v0.3.30
-	webtyp.com/time v0.6.4
-	webtyp.com/view v0.6.76
+	webtyp.com/crud v0.0.24
+	webtyp.com/ddl v0.0.60
+	webtyp.com/events v0.1.16
+	webtyp.com/fmt v1.0.5
+	webtyp.com/input v0.2.10
+	webtyp.com/lang v0.1.24
+	webtyp.com/model v0.2.30
+	webtyp.com/msgtype v0.1.2
+	webtyp.com/notify v0.2.22
+	webtyp.com/orm v0.12.49
+	webtyp.com/router v0.5.15
+	webtyp.com/storage v0.2.9
+	webtyp.com/svg v0.3.45
+	webtyp.com/time v0.6.8
+	webtyp.com/view v0.6.107
 )
 
 require (
+	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
-	webtyp.com/dom v0.13.29 // indirect
+	webtyp.com/dom v0.13.35 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/filetype v0.0.6 // indirect
+	webtyp.com/files v0.0.4 // indirect
+	webtyp.com/filetype v0.1.3 // indirect
 	webtyp.com/json v0.5.40 // indirect
+	webtyp.com/securityevent v0.0.2 // indirect
 )

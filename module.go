@@ -366,9 +366,6 @@ func (m *Module) beforeChannelDelete(c AlertChannel) error {
 	return nil
 }
 
-func (m *Module) beforeSettingDelete(AlertChannelSetting) error { return nil }
-func (m *Module) beforeRuleDelete(AlertRule) error              { return nil }
-func (m *Module) beforeAssignmentDelete(AlertAssignment) error  { return nil }
 
 // RaiseManual emite un aviso manualmente por un usuario, almacenando el aviso y entregándolo a los asignados a su área.
 //
