@@ -9,7 +9,7 @@ require (
 	webtyp.com/fmt v1.0.5
 	webtyp.com/input v0.2.10
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.31
+	webtyp.com/model v0.2.32
 	webtyp.com/msgtype v0.1.2
 	webtyp.com/notify v0.2.22
 	webtyp.com/orm v0.12.49
