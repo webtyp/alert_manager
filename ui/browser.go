@@ -2,10 +2,11 @@ package ui
 
 import (
 	alertmanager "github.com/veltylabs/alert_manager"
+	"webtyp.com/crud"
 	"webtyp.com/lang"
+	"webtyp.com/model"
 	"webtyp.com/router"
 	"webtyp.com/view"
-	"webtyp.com/model"
 )
 
 const (
@@ -16,6 +17,36 @@ const (
 	descRules       lang.Text = "Rules that trigger notifications based on system events."
 	descAssignments lang.Text = "Recipients and staff members assigned to receive alerts."
 	descDeliveries  lang.Text = "Audit log of dispatched notifications and delivery statuses."
+
+	textResolve  lang.Text = "Resolve"
+	textMarkSeen lang.Text = "Mark seen"
+)
+
+var (
+	resolveAlertButton = view.ChosenButton{
+		Operation: router.Operation{Module: alertmanager.ModelName, Entity: alertmanager.AlertRecordModel.Name, Action: model.Update},
+		Label:     textResolve,
+		Args: func(chosen model.Model) model.Encodable {
+			rec := chosen.(*alertmanager.AlertRecord)
+			return &crud.UpdateArgs{
+				IDs:    []string{rec.Id},
+				Fields: []string{alertmanager.AlertRecord_.ResolvedAt},
+				Record: &alertmanager.AlertRecord{},
+			}
+		},
+	}
+	markSeenButton = view.ChosenButton{
+		Operation: router.Operation{Module: alertmanager.ModelName, Entity: alertmanager.AlertDeliveryModel.Name, Action: model.Update},
+		Label:     textMarkSeen,
+		Args: func(chosen model.Model) model.Encodable {
+			rec := chosen.(*alertmanager.AlertDelivery)
+			return &crud.UpdateArgs{
+				IDs:    []string{rec.Id},
+				Fields: []string{alertmanager.AlertDelivery_.SeenAt},
+				Record: &alertmanager.AlertDelivery{},
+			}
+		},
+	}
 )
 
 // Screens declara las pantallas que este módulo ofrece al menú de la app.
@@ -33,7 +64,11 @@ func Screens(caller router.Caller) []view.Screen {
 				Label:      "Alerts",
 				Icon:       string(IconAlerts),
 				Permission: model.ResourceOf(&alertmanager.AlertRecordModel),
-				Presenter:  alertmanager.NewAlertView(caller, view.WithDescription(descAlerts)),
+				Presenter: alertmanager.NewAlertView(caller,
+					view.WithDescription(descAlerts),
+					view.PeopleDoNotCreate(),
+					view.WithButtonForChosen(resolveAlertButton),
+				),
 			},
 			{
 				ID:         ID + ".channels",
@@ -68,7 +103,11 @@ func Screens(caller router.Caller) []view.Screen {
 				Label:      "Deliveries",
 				Icon:       string(IconDeliveries),
 				Permission: model.ResourceOf(&alertmanager.AlertDeliveryModel),
-				Presenter:  alertmanager.NewDeliveryView(caller, view.WithDescription(descDeliveries)),
+				Presenter: alertmanager.NewDeliveryView(caller,
+					view.WithDescription(descDeliveries),
+					view.PeopleDoNotCreate(),
+					view.WithButtonForChosen(markSeenButton),
+				),
 			},
 		},
 	}}

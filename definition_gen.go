@@ -4,7 +4,6 @@ package alertmanager
 
 import (
 	"webtyp.com/model"
-	"webtyp.com/orm"
 	"webtyp.com/crud"
 )
 
@@ -77,23 +76,6 @@ var AlertChannel_ = struct {
 	Kind: "kind",
 	Enabled: "enabled",
 	UpdatedAt: "updated_at",
-}
-
-func ReadOneAlertChannel(qb *orm.QB, model *AlertChannel) (*AlertChannel, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertChannel(qb *orm.QB) (AlertChannelList, error) {
-	var results AlertChannelList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertChannel{} },
-		func(m model.Model) { results = append(results, m.(*AlertChannel)) },
-	)
-	return results, err
 }
 
 type AlertChannelSetting struct {
@@ -172,23 +154,6 @@ var AlertChannelSetting_ = struct {
 	UpdatedAt: "updated_at",
 }
 
-func ReadOneAlertChannelSetting(qb *orm.QB, model *AlertChannelSetting) (*AlertChannelSetting, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertChannelSetting(qb *orm.QB) (AlertChannelSettingList, error) {
-	var results AlertChannelSettingList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertChannelSetting{} },
-		func(m model.Model) { results = append(results, m.(*AlertChannelSetting)) },
-	)
-	return results, err
-}
-
 func (m *AlertChannelSetting) SchemaExt() []model.FieldExt {
 	return []model.FieldExt{
 		{Field: AlertChannelSettingModel.Fields[2], Ref: "alert_channel", RefColumn: "id", OnDelete: ""},
@@ -264,23 +229,6 @@ var AlertRule_ = struct {
 	ChannelName: "channel_name",
 	Enabled: "enabled",
 	UpdatedAt: "updated_at",
-}
-
-func ReadOneAlertRule(qb *orm.QB, model *AlertRule) (*AlertRule, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertRule(qb *orm.QB) (AlertRuleList, error) {
-	var results AlertRuleList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertRule{} },
-		func(m model.Model) { results = append(results, m.(*AlertRule)) },
-	)
-	return results, err
 }
 
 type AlertAssignment struct {
@@ -367,23 +315,6 @@ var AlertAssignment_ = struct {
 	Phone: "phone",
 	IsActive: "is_active",
 	UpdatedAt: "updated_at",
-}
-
-func ReadOneAlertAssignment(qb *orm.QB, model *AlertAssignment) (*AlertAssignment, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertAssignment(qb *orm.QB) (AlertAssignmentList, error) {
-	var results AlertAssignmentList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertAssignment{} },
-		func(m model.Model) { results = append(results, m.(*AlertAssignment)) },
-	)
-	return results, err
 }
 
 type AlertRecord struct {
@@ -492,23 +423,6 @@ var AlertRecord_ = struct {
 	ResolvedAt: "resolved_at",
 }
 
-func ReadOneAlertRecord(qb *orm.QB, model *AlertRecord) (*AlertRecord, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertRecord(qb *orm.QB) (AlertRecordList, error) {
-	var results AlertRecordList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertRecord{} },
-		func(m model.Model) { results = append(results, m.(*AlertRecord)) },
-	)
-	return results, err
-}
-
 type AlertChannelReload struct {
 	Id string
 	TenantId string
@@ -579,23 +493,6 @@ var AlertChannelReload_ = struct {
 	Failure: "failure",
 	ActorId: "actor_id",
 	CreatedAt: "created_at",
-}
-
-func ReadOneAlertChannelReload(qb *orm.QB, model *AlertChannelReload) (*AlertChannelReload, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertChannelReload(qb *orm.QB) (AlertChannelReloadList, error) {
-	var results AlertChannelReloadList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertChannelReload{} },
-		func(m model.Model) { results = append(results, m.(*AlertChannelReload)) },
-	)
-	return results, err
 }
 
 type AlertDelivery struct {
@@ -687,23 +584,6 @@ var AlertDelivery_ = struct {
 	Failure: "failure",
 	CreatedAt: "created_at",
 	SeenAt: "seen_at",
-}
-
-func ReadOneAlertDelivery(qb *orm.QB, model *AlertDelivery) (*AlertDelivery, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllAlertDelivery(qb *orm.QB) (AlertDeliveryList, error) {
-	var results AlertDeliveryList
-	err := qb.ReadAll(
-		func() model.Model { return &AlertDelivery{} },
-		func(m model.Model) { results = append(results, m.(*AlertDelivery)) },
-	)
-	return results, err
 }
 
 func (m *AlertDelivery) SchemaExt() []model.FieldExt {

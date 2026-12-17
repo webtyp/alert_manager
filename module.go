@@ -149,11 +149,13 @@ func (m *Module) setRuntimeErr(err error) {
 
 // channelConfigs builds a notify.Config per enabled channel of the tenant, with its settings split into public and secret.
 func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
-	channels, err := ReadAllAlertChannel(m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(tenantId))
+	var channels AlertChannelList
+	err := m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(tenantId).ReadList(&channels)
 	if err != nil {
 		return nil, err
 	}
-	settings, err := ReadAllAlertChannelSetting(m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(tenantId))
+	var settings AlertChannelSettingList
+	err = m.db.Query(&AlertChannelSetting{}).Where(AlertChannelSetting_.TenantId).Eq(tenantId).ReadList(&settings)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +180,8 @@ func (m *Module) channelConfigs(tenantId string) ([]notify.Config, error) {
 
 // automations agrupa las reglas habilitadas del inquilino por código de aviso: un notify.Automation por código.
 func (m *Module) automations(tenantId string) ([]notify.Automation, error) {
-	rules, err := ReadAllAlertRule(m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(tenantId))
+	var rules AlertRuleList
+	err := m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(tenantId).ReadList(&rules)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +275,8 @@ func (m *Module) channelsFor(tenantId, code string) ([]string, error) {
 
 // assigneesOf devuelve las personas activas asignadas a un área.
 func (m *Module) assigneesOf(tenantId, scope string) ([]AlertAssignment, error) {
-	all, err := ReadAllAlertAssignment(m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(tenantId).Where(AlertAssignment_.Scope).Eq(scope))
+	var all AlertAssignmentList
+	err := m.db.Query(&AlertAssignment{}).Where(AlertAssignment_.TenantId).Eq(tenantId).Where(AlertAssignment_.Scope).Eq(scope).ReadList(&all)
 	if err != nil {
 		return nil, err
 	}
@@ -294,7 +298,7 @@ func (m *Module) checkChannel(tx crud.Tx, c *AlertChannel, existing *AlertChanne
 	}
 	var proxy AlertChannel
 	qb := m.db.Query(&proxy).Where(AlertChannel_.Name).Eq(c.Name).Where(AlertChannel_.TenantId).Eq(c.TenantId)
-	if _, err := ReadOneAlertChannel(qb, &proxy); err == nil {
+	if err := qb.ReadOne(); err == nil {
 		return ErrChannelNameExists
 	} else if !orm.IsNotFound(err) {
 		return err
@@ -309,7 +313,7 @@ func (m *Module) checkSetting(tx crud.Tx, s *AlertChannelSetting, existing *Aler
 	}
 	var proxy AlertChannelSetting
 	qb := m.db.Query(&proxy).Where(AlertChannelSetting_.ChannelId).Eq(s.ChannelId).Where(AlertChannelSetting_.Key).Eq(s.Key).Where(AlertChannelSetting_.TenantId).Eq(s.TenantId)
-	if _, err := ReadOneAlertChannelSetting(qb, &proxy); err == nil {
+	if err := qb.ReadOne(); err == nil {
 		return ErrSettingKeyExists
 	} else if !orm.IsNotFound(err) {
 		return err
@@ -324,7 +328,7 @@ func (m *Module) checkRule(tx crud.Tx, r *AlertRule, existing *AlertRule) error 
 	}
 	var proxy AlertRule
 	qb := m.db.Query(&proxy).Where(AlertRule_.Code).Eq(r.Code).Where(AlertRule_.ChannelName).Eq(r.ChannelName).Where(AlertRule_.TenantId).Eq(r.TenantId)
-	if _, err := ReadOneAlertRule(qb, &proxy); err == nil {
+	if err := qb.ReadOne(); err == nil {
 		return ErrRuleExists
 	} else if !orm.IsNotFound(err) {
 		return err
@@ -396,7 +400,8 @@ func (m *Module) MarkSeen(tenantId, alertId, recipientId string) error {
 		Where(AlertDelivery_.RecipientId).Eq(recipientId).
 		Where(AlertDelivery_.SeenAt).Eq(0)
 
-	list, err := ReadAllAlertDelivery(qb)
+	var list AlertDeliveryList
+	err := qb.ReadList(&list)
 	if err != nil {
 		return err
 	}
@@ -419,7 +424,8 @@ func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, e
 		Where(AlertDelivery_.RecipientId).Eq(recipientId).
 		Where(AlertDelivery_.SeenAt).Eq(0)
 
-	list, err := ReadAllAlertDelivery(qb)
+	var list AlertDeliveryList
+	err := qb.ReadList(&list)
 	if err != nil {
 		return 0, err
 	}
@@ -432,13 +438,14 @@ func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, e
 	for _, delivery := range list {
 		var rec AlertRecord
 		rqb := m.db.Query(&rec).Where(AlertRecord_.Id).Eq(delivery.AlertId)
-		r, err := ReadOneAlertRecord(rqb, &rec)
+		err := rqb.ReadOne()
 		if err != nil {
 			if orm.IsNotFound(err) {
 				continue
 			}
 			return 0, err
 		}
+		r := &rec
 		if r.SourceModule == sourceModule {
 			count++
 		}
@@ -447,7 +454,8 @@ func (m *Module) UnseenCount(tenantId, recipientId, sourceModule string) (int, e
 }
 
 func (m *Module) ListChannels(a ListChannelsArgs) ([]AlertChannel, error) {
-	list, err := ReadAllAlertChannel(m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(a.TenantId))
+	var list AlertChannelList
+	err := m.db.Query(&AlertChannel{}).Where(AlertChannel_.TenantId).Eq(a.TenantId).ReadList(&list)
 	if err != nil {
 		return nil, err
 	}
@@ -463,7 +471,8 @@ func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error)
 	if a.ChannelId != "" {
 		qb = qb.Where(AlertChannelSetting_.ChannelId).Eq(a.ChannelId)
 	}
-	list, err := ReadAllAlertChannelSetting(qb)
+	var list AlertChannelSettingList
+	err := qb.ReadList(&list)
 	if err != nil {
 		return nil, err
 	}
@@ -475,7 +484,8 @@ func (m *Module) ListSettings(a ListSettingsArgs) ([]AlertChannelSetting, error)
 }
 
 func (m *Module) ListRules(a ListRulesArgs) ([]AlertRule, error) {
-	list, err := ReadAllAlertRule(m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(a.TenantId))
+	var list AlertRuleList
+	err := m.db.Query(&AlertRule{}).Where(AlertRule_.TenantId).Eq(a.TenantId).ReadList(&list)
 	if err != nil {
 		return nil, err
 	}
@@ -491,7 +501,8 @@ func (m *Module) ListAssignments(a ListAssignmentsArgs) ([]AlertAssignment, erro
 	if a.Scope != "" {
 		qb = qb.Where(AlertAssignment_.Scope).Eq(a.Scope)
 	}
-	list, err := ReadAllAlertAssignment(qb)
+	var list AlertAssignmentList
+	err := qb.ReadList(&list)
 	if err != nil {
 		return nil, err
 	}

@@ -56,7 +56,7 @@ func Demo() (view.Demo, error) {
 	return view.Demo{
 		Label:      string(ui.Label),
 		Timezone:   "America/Santiago",
-		ActingAs:   "u1",
+		Cases:      []view.DemoCase{{ActingAs: "u1"}},
 		Modules:    []crud.Module{mod},
 		Migrations: []ddl.Step{{Name: alertmanager.ModelName, Run: migrate.Migrate}},
 		Screens:    func(d view.BrowserDeps) []view.Screen { return ui.Screens(d.Caller) },

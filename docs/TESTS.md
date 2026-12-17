@@ -3,7 +3,7 @@
 | Test | Rule |
 |---|---|
 | [TestDelivery_OnlyRecipientMarksSeen](../tests/delivery_test.go) | Delivery OnlyRecipientMarksSeen |
-| [TestDemo_Valid](../tests/demo_test.go) | Demo Valid |
+| [TestDemo_EveryCaseOpens](../tests/demo_test.go) | Demo EveryCaseOpens |
 | [TestMigrate_CreatesTablesInForeignKeyOrder](../tests/migrate_test.go) | Migrate CreatesTablesInForeignKeyOrder |
 | [TestMount_CreatePublishesChange](../tests/mount_test.go) | Mount CreatePublishesChange |
 | [TestMount_MatchesDefinition](../tests/mount_test.go) | Mount MatchesDefinition |

@@ -67,7 +67,7 @@ func NewAlertView(caller router.Caller, opts ...view.Option) view.Presenter {
 	b := view.NewCallerLister(caller,
 		view.Ops{Module: ModelName, Page: view.Page{First: 50, Size: 50, More: true}},
 		func() model.TableSlice { return &AlertRecordList{} })
-	allOpts := append([]view.Option{view.WithTitle("Bandeja")}, opts...)
+	allOpts := append([]view.Option{view.WithTitle(titleAlerts)}, opts...)
 	return view.New(b, &AlertRecord{}, allOpts...)
 }
 

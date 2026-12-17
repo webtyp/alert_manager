@@ -40,7 +40,8 @@ func TestRecord_ManualDelivers(t *testing.T) {
 	if _, err := saved.Deliver(crud.CurrentUser{}, mod, "k"); err != nil {
 		t.Fatalf("Deliver: %v", err)
 	}
-	rows, err := alertmanager.ReadAllAlertDelivery(db.Query(&alertmanager.AlertDelivery{}))
+	var rows alertmanager.AlertDeliveryList
+	err := db.Query(&alertmanager.AlertDelivery{}).ReadList(&rows)
 	if err != nil {
 		t.Fatal(err)
 	}

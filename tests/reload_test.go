@@ -10,7 +10,8 @@ import (
 
 func reloadRows(t *testing.T, db *orm.DB) alertmanager.AlertChannelReloadList {
 	t.Helper()
-	rows, err := alertmanager.ReadAllAlertChannelReload(db.Query(&alertmanager.AlertChannelReload{}))
+	var rows alertmanager.AlertChannelReloadList
+	err := db.Query(&alertmanager.AlertChannelReload{}).ReadList(&rows)
 	if err != nil {
 		t.Fatal(err)
 	}
