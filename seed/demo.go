@@ -1,9 +1,9 @@
 package seed
 
 import (
-	alertmanager "github.com/veltylabs/alert_manager"
-	"github.com/veltylabs/alert_manager/migrate"
-	"github.com/veltylabs/alert_manager/ui"
+	alertmanager "webtyp.com/alert_manager"
+	"webtyp.com/alert_manager/migrate"
+	"webtyp.com/alert_manager/ui"
 	"webtyp.com/crud"
 	"webtyp.com/ddl"
 	"webtyp.com/lang"

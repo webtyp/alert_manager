@@ -6,8 +6,8 @@ import (
 	"webtyp.com/ddl"
 	"webtyp.com/model"
 
-	alertmanager "github.com/veltylabs/alert_manager"
-	"github.com/veltylabs/alert_manager/migrate"
+	alertmanager "webtyp.com/alert_manager"
+	"webtyp.com/alert_manager/migrate"
 )
 
 // migrationModels son las tablas de este repo en orden de clave foránea: el orden en que Migrate las crea.

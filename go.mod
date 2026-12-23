@@ -1,4 +1,4 @@
-module github.com/veltylabs/alert_manager
+module webtyp.com/alert_manager
 
 go 1.27.4
 

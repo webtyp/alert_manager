@@ -1,7 +1,7 @@
 package buildassets
 
 import (
-	"github.com/veltylabs/alert_manager/ui"
+	"webtyp.com/alert_manager/ui"
 	"webtyp.com/svg/sprite"
 )
 

@@ -1,7 +1,7 @@
 package ui
 
 import (
-	alertmanager "github.com/veltylabs/alert_manager"
+	alertmanager "webtyp.com/alert_manager"
 	"webtyp.com/crud"
 	"webtyp.com/lang"
 	"webtyp.com/model"

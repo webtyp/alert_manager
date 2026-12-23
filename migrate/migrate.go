@@ -3,7 +3,7 @@
 package migrate
 
 import (
-	alertmanager "github.com/veltylabs/alert_manager"
+	alertmanager "webtyp.com/alert_manager"
 	"webtyp.com/ddl"
 )
 
